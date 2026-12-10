@@ -12,6 +12,7 @@
     <string name="search">Search</string>
     <string name="more">More</string>
     <string name="reset">Reset</string>
+    <string name="retry">Retry</string>
     <string name="copied_to_clipboard">Copied to clipboard</string>
     <string name="saved_to_gallery">Saved PNG to gallery</string>
     <string name="save_failed">Could not save file</string>

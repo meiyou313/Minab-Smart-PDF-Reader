@@ -12,6 +12,7 @@
     <string name="search">بحث</string>
     <string name="more">المزيد</string>
     <string name="reset">إعادة ضبط</string>
+    <string name="retry">إعادة المحاولة</string>
     <string name="copied_to_clipboard">تم النسخ إلى الحافظة</string>
     <string name="saved_to_gallery">تم حفظ الصورة في المعرض</string>
     <string name="save_failed">تعذر حفظ الملف</string>

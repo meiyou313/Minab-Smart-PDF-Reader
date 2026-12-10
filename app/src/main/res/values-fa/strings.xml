@@ -12,6 +12,7 @@
     <string name="search">جست‌وجو</string>
     <string name="more">بیشتر</string>
     <string name="reset">بازنشانی</string>
+    <string name="retry">تلاش مجدد</string>
     <string name="copied_to_clipboard">در حافظه کپی شد</string>
     <string name="saved_to_gallery">تصویر PNG در گالری ذخیره شد</string>
     <string name="save_failed">خطا در ذخیره‌سازی فایل</string>

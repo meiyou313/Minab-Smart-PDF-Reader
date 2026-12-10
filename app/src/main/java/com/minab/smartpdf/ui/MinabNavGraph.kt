@@ -8,6 +8,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.minab.smartpdf.core.UriRouteCodec
 import com.minab.smartpdf.ui.screens.flashcards.FlashcardsScreen
 import com.minab.smartpdf.ui.screens.library.LibraryScreen
 import com.minab.smartpdf.ui.screens.onboarding.OnboardingScreen
@@ -28,7 +29,7 @@ object Routes {
     const val SELECTION_MENU = "selection_menu"
     const val ABOUT = "about"
 
-    fun reader(uriString: String): String = "reader/${Uri.encode(uriString)}"
+    fun reader(uriString: String): String = "reader/${UriRouteCodec.encode(uriString)}"
 }
 
 @Composable

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1-beta] - 2026-12-10
+
+- Fixed blank PDF screen and reader freeze when opening documents from storage.
+- Fixed file URI handling so document titles, page counts, and saved reading positions load reliably.
+- Improved PDF streaming fallback for non-seekable storage providers and viewer initialization timing.
+- Added loading indicator, error message display with retry button, and smoother page slider scrubbing.
+
 ## [0.1.0-beta] - 2026-12-10
 
 - Initial public beta release of Minab Smart PDF Reader for Android.

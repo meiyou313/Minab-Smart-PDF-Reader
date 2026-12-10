@@ -142,7 +142,7 @@ fun AiRichContentView(
                 settings.domStorageEnabled = false
                 settings.allowFileAccess = false
                 settings.allowContentAccess = false
-                settings.blockNetworkLoads = true
+                settings.blockNetworkLoads = false
                 settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
                 isVerticalScrollBarEnabled = false
                 setBackgroundColor(android.graphics.Color.TRANSPARENT)
@@ -167,7 +167,18 @@ fun AiRichContentView(
                     override fun shouldInterceptRequest(
                         view: WebView?,
                         request: WebResourceRequest
-                    ): WebResourceResponse? = assetLoader.shouldInterceptRequest(request.url)
+                    ): WebResourceResponse? {
+                        val url = request.url
+                        if (url.host != "appassets.androidplatform.net") {
+                            return WebResourceResponse("text/plain", "UTF-8", 403, "Blocked", emptyMap(), "".byteInputStream())
+                        }
+                        return assetLoader.shouldInterceptRequest(url)
+                    }
+
+                    override fun shouldOverrideUrlLoading(
+                        view: WebView?,
+                        request: WebResourceRequest
+                    ): Boolean = request.url.host != "appassets.androidplatform.net"
 
                     override fun onPageFinished(view: WebView?, url: String?) {
                         isReady = true

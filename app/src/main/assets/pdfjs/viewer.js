@@ -32,9 +32,23 @@ function notifyBridge(fn, ...args) {
   }
 }
 
+window.addEventListener('error', (event) => {
+  if (!pdfDoc) {
+    notifyBridge('onLoadError', event?.message || 'PDF viewer script error');
+  }
+});
+
+window.addEventListener('unhandledrejection', (event) => {
+  if (!pdfDoc) {
+    notifyBridge('onLoadError', event?.reason?.message || String(event?.reason || 'PDF load rejected'));
+  }
+});
+
 function getCssScaleForViewport(viewportWidth, viewportHeight) {
-  const availW = Math.max(container.clientWidth - 16, 200);
-  const availH = Math.max(container.clientHeight - 24, 200);
+  const cw = container.clientWidth || window.innerWidth || 360;
+  const ch = container.clientHeight || window.innerHeight || 640;
+  const availW = Math.max(cw - 16, 200);
+  const availH = Math.max(ch - 24, 200);
   if (zoomMode === 'FIT_PAGE') {
     return Math.min(availW / viewportWidth, availH / viewportHeight);
   }
@@ -482,3 +496,5 @@ window.MinabPdf = {
     // Saved highlights are persisted in Room and accessible in Notes/Bookmarks drawer and Markdown export.
   }
 };
+
+notifyBridge('onViewerReady');

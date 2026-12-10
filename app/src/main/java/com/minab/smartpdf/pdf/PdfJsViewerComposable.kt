@@ -8,8 +8,10 @@ import android.util.Base64
 import android.view.ActionMode
 import android.view.Menu
 import android.view.MenuItem
+import android.webkit.ConsoleMessage
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
@@ -17,7 +19,6 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.webkit.WebViewAssetLoader
@@ -43,6 +44,8 @@ class PdfJsController(
 
     internal var webView: WebView? = null
     internal var isPageReady = false
+    internal var hasDocumentLoaded = false
+    internal var activeDocumentUri: Uri? = null
     private var pendingLoadScript: String? = null
 
     fun loadDocument(
@@ -51,6 +54,7 @@ class PdfJsController(
         scrollMode: PdfScrollMode,
         colorFilter: PdfColorFilter
     ) {
+        hasDocumentLoaded = false
         val script = "window.MinabPdf && window.MinabPdf.load(" +
             "'https://appassets.androidplatform.net/pdf/current.pdf', " +
             "$initialPage, $initialZoom, '${scrollMode.name}', '${colorFilter.name}');"
@@ -137,7 +141,13 @@ class PdfJsController(
     @Suppress("unused")
     inner class Bridge {
         @JavascriptInterface
+        fun onViewerReady() {
+            webView?.post { onHtmlReady() }
+        }
+
+        @JavascriptInterface
         fun onDocumentLoaded(pageCount: Int, title: String) {
+            hasDocumentLoaded = true
             _events.tryEmit(PdfEvent.DocumentLoaded(pageCount, title))
         }
 
@@ -197,15 +207,17 @@ fun PdfJsViewerComposable(
     colorFilter: PdfColorFilter,
     modifier: Modifier = Modifier
 ) {
-    val json = remember { Json { ignoreUnknownKeys = true } }
-
     DisposableEffect(documentUri) {
+        controller.activeDocumentUri = documentUri
         controller.loadDocument(initialPage, initialZoom, scrollMode, colorFilter)
         onDispose { }
     }
 
     AndroidView(
         modifier = modifier,
+        update = {
+            controller.activeDocumentUri = documentUri
+        },
         factory = { context ->
             val assetLoader = WebViewAssetLoader.Builder()
                 .setDomain("appassets.androidplatform.net")
@@ -243,7 +255,7 @@ fun PdfJsViewerComposable(
                 settings.domStorageEnabled = true
                 settings.allowFileAccess = false
                 settings.allowContentAccess = false
-                settings.blockNetworkLoads = true
+                settings.blockNetworkLoads = false
                 settings.builtInZoomControls = false
                 settings.displayZoomControls = false
                 settings.useWideViewPort = true
@@ -252,23 +264,54 @@ fun PdfJsViewerComposable(
                 setLayerType(android.view.View.LAYER_TYPE_HARDWARE, null)
 
                 addJavascriptInterface(controller.Bridge(), "MinabPdfBridge")
-                webChromeClient = WebChromeClient()
+                webChromeClient = object : WebChromeClient() {
+                    override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean {
+                        if (consoleMessage != null &&
+                            consoleMessage.messageLevel() == ConsoleMessage.MessageLevel.ERROR &&
+                            !controller.hasDocumentLoaded
+                        ) {
+                            controller.Bridge().onLoadError(consoleMessage.message() ?: "Viewer script error")
+                        }
+                        return super.onConsoleMessage(consoleMessage)
+                    }
+                }
                 webViewClient = object : WebViewClient() {
                     override fun shouldInterceptRequest(
                         view: WebView?,
                         request: WebResourceRequest
                     ): WebResourceResponse? {
                         val url = request.url
-                        if (url.host == "appassets.androidplatform.net" && url.path == "/pdf/current.pdf") {
-                            return ContentUriPdfStreamHandler.handle(context, documentUri, request.requestHeaders)
+                        if (url.host != "appassets.androidplatform.net") {
+                            return WebResourceResponse("text/plain", "UTF-8", 403, "Blocked", emptyMap(), "".byteInputStream())
+                        }
+                        if (url.path == "/pdf/current.pdf") {
+                            val activeUri = controller.activeDocumentUri ?: documentUri
+                            return ContentUriPdfStreamHandler.handle(
+                                context = context,
+                                uri = activeUri,
+                                method = request.method,
+                                requestHeaders = request.requestHeaders
+                            )
                         }
                         return assetLoader.shouldInterceptRequest(url)
                     }
 
-                    override fun onPageFinished(view: WebView?, url: String?) {
-                        controller.onHtmlReady()
+                    override fun shouldOverrideUrlLoading(
+                        view: WebView?,
+                        request: WebResourceRequest
+                    ): Boolean = request.url.host != "appassets.androidplatform.net"
+
+                    override fun onReceivedError(
+                        view: WebView?,
+                        request: WebResourceRequest?,
+                        error: WebResourceError?
+                    ) {
+                        if (request?.isForMainFrame == true && !controller.hasDocumentLoaded) {
+                            controller.Bridge().onLoadError(error?.description?.toString() ?: "Failed to load viewer")
+                        }
                     }
                 }
+                controller.activeDocumentUri = documentUri
                 controller.webView = this
                 loadUrl("https://appassets.androidplatform.net/assets/pdfjs/viewer.html")
             }

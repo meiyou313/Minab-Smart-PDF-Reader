@@ -49,6 +49,8 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -83,6 +85,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -172,6 +175,46 @@ fun ReaderScreen(
                         colorFilter = state.colorFilter,
                         modifier = Modifier.fillMaxSize()
                     )
+
+                    if (state.isLoading && state.loadError == null) {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator()
+                        }
+                    }
+
+                    state.loadError?.let { errMsg ->
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(24.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Surface(
+                                shape = RoundedCornerShape(16.dp),
+                                tonalElevation = 4.dp,
+                                color = MaterialTheme.colorScheme.errorContainer
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(20.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Text(
+                                        text = errMsg,
+                                        color = MaterialTheme.colorScheme.onErrorContainer,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        textAlign = TextAlign.Center
+                                    )
+                                    Button(onClick = viewModel::retryLoad) {
+                                        Text(stringResource(R.string.retry))
+                                    }
+                                }
+                            }
+                        }
+                    }
 
                     if (state.isSnipMode) {
                         RegionSnipOverlay(
@@ -355,10 +398,17 @@ fun ReaderScreen(
                                         contentDescription = stringResource(R.string.bookmarks)
                                     )
                                 }
+                                var sliderPos by remember(state.currentPage) {
+                                    mutableStateOf(state.currentPage.toFloat())
+                                }
                                 Slider(
-                                    value = state.currentPage.toFloat().coerceIn(1f, state.pageCount.toFloat().coerceAtLeast(1f)),
-                                    onValueChange = { viewModel.pdfController.goToPage(it.toInt()) },
-                                    valueRange = 1f..state.pageCount.toFloat().coerceAtLeast(1f),
+                                    value = sliderPos.coerceIn(1f, state.pageCount.coerceAtLeast(2).toFloat()),
+                                    onValueChange = { sliderPos = it },
+                                    onValueChangeFinished = {
+                                        viewModel.pdfController.goToPage(sliderPos.toInt())
+                                    },
+                                    enabled = state.pageCount > 1,
+                                    valueRange = 1f..state.pageCount.coerceAtLeast(2).toFloat(),
                                     modifier = Modifier.weight(1f)
                                 )
                                 TextButton(onClick = { showJumpPageDialog = true }) {

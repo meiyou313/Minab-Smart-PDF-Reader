@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.minab.smartpdf.ai.AiOrchestrator
 import com.minab.smartpdf.core.PromptTemplateEngine
+import com.minab.smartpdf.core.UriRouteCodec
 import com.minab.smartpdf.data.FlashcardScheduler
 import com.minab.smartpdf.data.local.AiActionDao
 import com.minab.smartpdf.data.local.AiNoteDao
@@ -93,6 +94,7 @@ data class ReaderUiState(
     val providers: List<AiProviderConfig> = emptyList(),
     val settings: AppSettings = AppSettings(),
     val aiPanel: AiPanelState = AiPanelState(),
+    val isLoading: Boolean = true,
     val loadError: String? = null
 )
 
@@ -112,12 +114,13 @@ class ReaderViewModel @Inject constructor(
 ) : ViewModel() {
 
     val encodedUri: String = savedStateHandle.get<String>("uri") ?: ""
-    val decodedUri: String = Uri.decode(encodedUri)
+    val decodedUri: String = UriRouteCodec.decode(encodedUri)
     val pdfController = PdfJsController(json)
 
     private val localState = MutableStateFlow(ReaderUiState(documentUri = decodedUri))
     private val aiPanelState = MutableStateFlow(AiPanelState())
     private var activeAiJob: Job? = null
+    private var savedResumePage: Int = 1
 
     val uiState: StateFlow<ReaderUiState> = combine(
         localState,
@@ -163,6 +166,7 @@ class ReaderViewModel @Inject constructor(
             aiOrchestrator.ensureSeeded()
             val s = settingsDataStore.getSnapshot()
             val doc = documentDao.getByUri(decodedUri)
+            savedResumePage = (doc?.lastPage ?: 1).coerceAtLeast(1)
             localState.update {
                 it.copy(
                     documentTitle = doc?.title ?: "PDF",
@@ -210,7 +214,12 @@ class ReaderViewModel @Inject constructor(
                         } else {
                             documentDao.upsert(existing.copy(pageCount = event.pageCount, title = title))
                         }
-                        localState.update { it.copy(pageCount = event.pageCount, documentTitle = title, loadError = null) }
+                        localState.update { it.copy(pageCount = event.pageCount, documentTitle = title, isLoading = false, loadError = null) }
+                        if (savedResumePage in 2..event.pageCount) {
+                            pdfController.goToPage(savedResumePage)
+                        }
+                        pdfController.setScrollMode(localState.value.scrollMode)
+                        pdfController.setColorFilter(localState.value.colorFilter)
                     }
                     is PdfEvent.PageChanged -> {
                         localState.update { it.copy(currentPage = event.pageNumber, currentZoom = event.zoom) }
@@ -232,7 +241,7 @@ class ReaderViewModel @Inject constructor(
                         localState.update { it.copy(showBars = !it.showBars) }
                     }
                     is PdfEvent.LoadError -> {
-                        localState.update { it.copy(loadError = event.message) }
+                        localState.update { it.copy(isLoading = false, loadError = event.message) }
                     }
                 }
             }
@@ -241,6 +250,17 @@ class ReaderViewModel @Inject constructor(
 
     fun toggleBars() = localState.update { it.copy(showBars = !it.showBars) }
     fun setSnipMode(enabled: Boolean) = localState.update { it.copy(isSnipMode = enabled, selection = null) }
+
+    fun retryLoad() {
+        val cur = localState.value
+        localState.update { it.copy(isLoading = true, loadError = null) }
+        pdfController.loadDocument(
+            initialPage = cur.currentPage,
+            initialZoom = cur.currentZoom,
+            scrollMode = cur.scrollMode,
+            colorFilter = cur.colorFilter
+        )
+    }
 
     fun setScrollMode(mode: PdfScrollMode) {
         localState.update { it.copy(scrollMode = mode) }
