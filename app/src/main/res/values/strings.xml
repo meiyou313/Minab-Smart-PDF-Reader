@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Minab Smart PDF</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="close">Close</string>
+    <string name="back">Back</string>
+    <string name="copy">Copy</string>
+    <string name="share">Share</string>
+    <string name="search">Search</string>
+    <string name="more">More</string>
+    <string name="reset">Reset</string>
+    <string name="copied_to_clipboard">Copied to clipboard</string>
+    <string name="saved_to_gallery">Saved PNG to gallery</string>
+    <string name="save_failed">Could not save file</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title_1">Read PDFs Smarter</string>
+    <string name="onboarding_desc_1">Smooth lazy rendering for 500+ page textbooks, accurate Persian &amp; English text selection, and region snipping for formulas and charts.</string>
+    <string name="onboarding_title_2">Deep AI Study Tutor</string>
+    <string name="onboarding_desc_2">Select any sentence or crop any diagram to translate, simplify to 5 levels, solve problems step-by-step, or plot interactive graphs.</string>
+    <string name="onboarding_title_3">Your Keys, Your Privacy</string>
+    <string name="onboarding_desc_3">Connect your own Google AI Studio (Gemini), OpenAI, Anthropic, or local Ollama key—encrypted via Android Keystore with built-in HTTP/SOCKS5 proxy support.</string>
+    <string name="get_gemini_key">Get Gemini API Key</string>
+    <string name="setup_ai_now">Configure AI Provider</string>
+    <string name="start_reading">Start Reading</string>
+    <string name="next">Next</string>
+    <string name="skip">Skip</string>
+
+    <!-- Library -->
+    <string name="library_title">Library</string>
+    <string name="open_pdf">Open PDF</string>
+    <string name="search_documents">Search documents…</string>
+    <string name="filter_all">All</string>
+    <string name="filter_recent">Recent</string>
+    <string name="filter_favorites">Favorites</string>
+    <string name="empty_library_title">No PDFs in your library yet</string>
+    <string name="empty_library_desc">Tap Open PDF to pick a book, paper, or lecture note from your device.</string>
+    <string name="pages_count">%1$d pages</string>
+    <string name="page_progress">Page %1$d / %2$d</string>
+    <string name="rename_document">Rename</string>
+    <string name="move_to_folder">Set Folder</string>
+    <string name="folder_name">Folder name</string>
+    <string name="export_notes_md">Export Notes (.md)</string>
+    <string name="flashcards">Flashcards</string>
+    <string name="ai_providers">AI Providers</string>
+    <string name="settings">Settings</string>
+
+    <!-- Reader -->
+    <string name="search_in_pdf">Search in PDF…</string>
+    <string name="toc_outline">Table of Contents</string>
+    <string name="bookmarks">Bookmarks</string>
+    <string name="notes_highlights">Notes &amp; Highlights</string>
+    <string name="no_outline">No embedded table of contents found.</string>
+    <string name="no_bookmarks">No bookmarks yet.</string>
+    <string name="no_notes">No highlights or pinned AI notes yet.</string>
+    <string name="jump_to_page">Jump to Page</string>
+    <string name="page_number_hint">Page (1–%1$d)</string>
+    <string name="reader_display">Reader Display</string>
+    <string name="scroll_mode">Scroll Mode</string>
+    <string name="scroll_vertical">Vertical</string>
+    <string name="scroll_horizontal">Horizontal</string>
+    <string name="scroll_single">Single Page</string>
+    <string name="color_filter">Page Filter</string>
+    <string name="filter_normal">Original</string>
+    <string name="filter_smart_dark">Smart Dark</string>
+    <string name="filter_sepia">Sepia</string>
+    <string name="filter_high_contrast">High Contrast</string>
+    <string name="fit_width">Fit Width</string>
+    <string name="fit_page">Fit Page</string>
+    <string name="rotate">Rotate</string>
+    <string name="brightness">Brightness</string>
+    <string name="keep_screen_on">Keep Screen On</string>
+    <string name="snip_region">Snip Region</string>
+    <string name="snip_drag_hint">Drag to highlight a formula, chart, or scan</string>
+    <string name="ask_ai_about_region">Ask AI</string>
+    <string name="highlight">Highlight</string>
+    <string name="all_ai_actions">All AI Actions</string>
+    <string name="search_actions">Search actions…</string>
+
+    <!-- AI Result Panel -->
+    <string name="ai_assistant">AI Assistant</string>
+    <string name="stop_generation">Stop</string>
+    <string name="regenerate">Regenerate</string>
+    <string name="simpler">Simpler</string>
+    <string name="deeper">Deeper</string>
+    <string name="difficulty_level">Explanation Level</string>
+    <string name="length_short">Short</string>
+    <string name="length_medium">Medium</string>
+    <string name="length_detailed">Detailed</string>
+    <string name="pin_as_note">Pin Note</string>
+    <string name="pinned_to_page">Pinned to page %1$d</string>
+    <string name="save_flashcards">Save Cards</string>
+    <string name="saved_flashcards_count">Saved %1$d flashcards</string>
+    <string name="no_flashcards_found">No Q/A pairs detected in this response.</string>
+    <string name="ask_followup_hint">Ask a follow-up question…</string>
+    <string name="send">Send</string>
+    <string name="chip_simpler">Explain simpler</string>
+    <string name="chip_example">Another example</string>
+    <string name="chip_diagram">Draw a diagram</string>
+    <string name="chip_quiz">Quiz me</string>
+    <string name="privacy_notice_title">Send Text to External AI?</string>
+    <string name="privacy_notice_body">Selected text (and optionally surrounding paragraph context) will be sent to your configured AI provider. API keys are encrypted locally using Android Keystore, though client-side storage cannot be guaranteed against root extraction.</string>
+    <string name="privacy_notice_accept">Understand &amp; Continue</string>
+
+    <!-- Providers -->
+    <string name="providers_title">AI Providers &amp; Proxy</string>
+    <string name="add_provider">Add Custom Provider</string>
+    <string name="provider_name">Display Name</string>
+    <string name="base_url">Base URL</string>
+    <string name="api_keys_hint">API Keys (one per line for rotation)</string>
+    <string name="model_id">Model ID</string>
+    <string name="fetch_models">Fetch Models</string>
+    <string name="test_connection">Test Connection</string>
+    <string name="set_default">Default</string>
+    <string name="enable_fallback">Use as Fallback</string>
+    <string name="proxy_settings">Network Proxy (HTTP / SOCKS5)</string>
+    <string name="proxy_host">Host (e.g. 127.0.0.1)</string>
+    <string name="proxy_port">Port</string>
+    <string name="proxy_user">Username (optional)</string>
+    <string name="proxy_pass">Password (optional)</string>
+    <string name="monthly_tokens">Monthly Usage: %1$d in / %2$d out tokens</string>
+    <string name="gemini_guide_banner">Need a free or Pro Gemini key? Get one from Google AI Studio.</string>
+
+    <!-- Flashcards -->
+    <string name="flashcards_title">Flashcards Review</string>
+    <string name="due_cards_count">%1$d due for review</string>
+    <string name="no_due_cards">All caught up! Use "Flashcard Maker" while reading to create cards.</string>
+    <string name="tap_to_flip">Tap card to reveal answer</string>
+    <string name="rate_again">Again</string>
+    <string name="rate_hard">Hard</string>
+    <string name="rate_good">Good</string>
+    <string name="rate_easy">Easy</string>
+    <string name="export_anki_tsv">Export Anki (.tsv)</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="search_settings">Search settings…</string>
+    <string name="sec_appearance">Appearance &amp; Typography</string>
+    <string name="theme_mode">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_amoled">AMOLED Black</string>
+    <string name="theme_sepia">Sepia Paper</string>
+    <string name="dynamic_color">Material You Dynamic Color</string>
+    <string name="accent_palette">Accent Palette</string>
+    <string name="ui_font_scale">UI Font Scale</string>
+    <string name="ai_font_scale">AI Response Font Scale</string>
+    <string name="haptic_feedback">Haptic Feedback</string>
+
+    <string name="sec_language">Language &amp; Localization</string>
+    <string name="app_language">App Interface Language</string>
+    <string name="ai_output_language">AI Output Language</string>
+
+    <string name="sec_reader">PDF Reader Behavior</string>
+    <string name="volume_keys_paging">Turn Pages with Volume Keys</string>
+    <string name="auto_hide_toolbar">Auto-hide Toolbars</string>
+    <string name="lock_orientation">Lock Portrait Orientation</string>
+
+    <string name="sec_selection_menu">Selection Menu &amp; Prompts</string>
+    <string name="manage_selection_menu">Customize Selection Menu &amp; Prompts</string>
+    <string name="manage_selection_menu_desc">Enable/disable, reorder, pin 3 quick actions, edit prompts, or add custom actions</string>
+    <string name="add_custom_action">New Custom AI Action</string>
+    <string name="action_title">Action Title</string>
+    <string name="prompt_template">Prompt Template</string>
+    <string name="pin_quick_bar">Pin to Floating Bar</string>
+    <string name="reset_defaults">Reset Defaults</string>
+
+    <string name="sec_ai_behavior">AI Behavior &amp; Privacy</string>
+    <string name="context_scope">Context Sent to AI</string>
+    <string name="scope_selection">Selection Only</string>
+    <string name="scope_paragraph">Surrounding Paragraph</string>
+    <string name="scope_page">Full Current Page</string>
+    <string name="enable_ai_cache">Cache Repeated AI Responses</string>
+    <string name="enable_fallback_provider">Auto-Fallback on Provider Error</string>
+    <string name="enable_streaming">Stream Responses Live</string>
+
+    <string name="sec_storage_backup">Storage, Backup &amp; Data</string>
+    <string name="clear_ai_cache">Clear AI Cache (%1$d entries)</string>
+    <string name="export_backup">Export Settings Backup (.json)</string>
+    <string name="import_backup">Restore Settings Backup</string>
+    <string name="strip_keys_backup">Exclude API keys from backup (recommended)</string>
+    <string name="reset_all_settings">Reset All Settings</string>
+
+    <string name="sec_about">About &amp; Licenses</string>
+    <string name="about_app">About Minab Smart PDF Reader</string>
+    <string name="version_label">Version %1$s</string>
+</resources>

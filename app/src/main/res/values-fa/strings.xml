@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">میناب پی‌دی‌اف هوشمند</string>
+    <string name="ok">تأیید</string>
+    <string name="cancel">انصراف</string>
+    <string name="save">ذخیره</string>
+    <string name="delete">حذف</string>
+    <string name="close">بستن</string>
+    <string name="back">بازگشت</string>
+    <string name="copy">کپی</string>
+    <string name="share">اشتراک‌گذاری</string>
+    <string name="search">جست‌وجو</string>
+    <string name="more">بیشتر</string>
+    <string name="reset">بازنشانی</string>
+    <string name="copied_to_clipboard">در حافظه کپی شد</string>
+    <string name="saved_to_gallery">تصویر PNG در گالری ذخیره شد</string>
+    <string name="save_failed">خطا در ذخیره‌سازی فایل</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title_1">مطالعه هوشمند اسناد PDF</string>
+    <string name="onboarding_desc_1">بارگذاری روان کتاب‌های حجیم ۵۰۰+ صفحه، انتخاب دقیق متن فارسی و انگلیسی، و برش تصویری از فرمول‌ها و نمودارها.</string>
+    <string name="onboarding_title_2">دستیار عمیق هوش مصنوعی</string>
+    <string name="onboarding_desc_2">با انتخاب هر جمله یا کادر تصویری، ترجمه تخصصی، توضیح در ۵ سطح، مثال شهودی، حل مسئله و نمودار تعاملی بگیرید.</string>
+    <string name="onboarding_title_3">کلید شما، حریم خصوصی شما</string>
+    <string name="onboarding_desc_3">اتصال مستقیم به Google AI Studio (Gemini)، OpenAI، Claude و سرورهای محلی با رمزنگاری Keystore و پشتیبانی داخلی از پراکسی.</string>
+    <string name="get_gemini_key">دریافت کلید Gemini</string>
+    <string name="setup_ai_now">تنظیم ارائه‌دهنده AI</string>
+    <string name="start_reading">شروع مطالعه</string>
+    <string name="next">بعدی</string>
+    <string name="skip">رد شدن</string>
+
+    <!-- Library -->
+    <string name="library_title">کتابخانه</string>
+    <string name="open_pdf">باز کردن PDF</string>
+    <string name="search_documents">جست‌وجو در اسناد…</string>
+    <string name="filter_all">همه</string>
+    <string name="filter_recent">اخیرها</string>
+    <string name="filter_favorites">علاقه‌مندی‌ها</string>
+    <string name="empty_library_title">هنوز فایلی در کتابخانه نیست</string>
+    <string name="empty_library_desc">برای باز کردن کتاب، مقاله یا جزوه از حافظه دستگاه، دکمه «باز کردن PDF» را بزنید.</string>
+    <string name="pages_count">%1$d صفحه</string>
+    <string name="page_progress">صفحه %1$d از %2$d</string>
+    <string name="rename_document">تغییر نام</string>
+    <string name="move_to_folder">تنظیم پوشه</string>
+    <string name="folder_name">نام پوشه</string>
+    <string name="export_notes_md">خروجی یادداشت‌ها (Markdown)</string>
+    <string name="flashcards">فلش‌کارت‌ها</string>
+    <string name="ai_providers">ارائه‌دهندگان AI</string>
+    <string name="settings">تنظیمات</string>
+
+    <!-- Reader -->
+    <string name="search_in_pdf">جست‌وجو در متن PDF…</string>
+    <string name="toc_outline">فهرست مطالب</string>
+    <string name="bookmarks">نشانک‌ها</string>
+    <string name="notes_highlights">یادداشت‌ها و هایلایت‌ها</string>
+    <string name="no_outline">فهرست مطالب داخلی برای این فایل یافت نشد.</string>
+    <string name="no_bookmarks">هنوز نشانکی ثبت نشده است.</string>
+    <string name="no_notes">هنوز هایلایت یا یادداشت هوش مصنوعی ثبت نشده است.</string>
+    <string name="jump_to_page">پرش به صفحه</string>
+    <string name="page_number_hint">شماره صفحه (۱ تا %1$d)</string>
+    <string name="reader_display">تنظیمات نمایش صفحه</string>
+    <string name="scroll_mode">حالت پیمایش</string>
+    <string name="scroll_vertical">عمودی</string>
+    <string name="scroll_horizontal">افقی</string>
+    <string name="scroll_single">تک‌صفحه‌ای</string>
+    <string name="color_filter">فیلتر رنگ صفحه</string>
+    <string name="filter_normal">اصلی</string>
+    <string name="filter_smart_dark">شب هوشمند</string>
+    <string name="filter_sepia">سپیا (کاغذی)</string>
+    <string name="filter_high_contrast">کنتراست بالا</string>
+    <string name="fit_width">تنظیم با عرض</string>
+    <string name="fit_page">تنظیم کل صفحه</string>
+    <string name="rotate">چرخش</string>
+    <string name="brightness">روشنایی صفحه</string>
+    <string name="keep_screen_on">روشن ماندن صفحه</string>
+    <string name="snip_region">برش تصویر (Vision)</string>
+    <string name="snip_drag_hint">دور فرمول، نمودار یا تصویر مورد نظر کادر بکشید</string>
+    <string name="ask_ai_about_region">پرسش از AI</string>
+    <string name="highlight">هایلایت</string>
+    <string name="all_ai_actions">همه عملیات هوش مصنوعی</string>
+    <string name="search_actions">جست‌وجو در عملیات…</string>
+
+    <!-- AI Result Panel -->
+    <string name="ai_assistant">دستیار هوش مصنوعی</string>
+    <string name="stop_generation">توقف</string>
+    <string name="regenerate">تولید مجدد</string>
+    <string name="simpler">ساده‌تر</string>
+    <string name="deeper">تخصصی‌تر</string>
+    <string name="difficulty_level">سطح توضیح</string>
+    <string name="length_short">کوتاه</string>
+    <string name="length_medium">متوسط</string>
+    <string name="length_detailed">مفصل</string>
+    <string name="pin_as_note">سنجاق یادداشت</string>
+    <string name="pinned_to_page">به صفحه %1$d سنجاق شد</string>
+    <string name="save_flashcards">ذخیره فلش‌کارت</string>
+    <string name="saved_flashcards_count">%1$d فلش‌کارت ذخیره شد</string>
+    <string name="no_flashcards_found">سؤال و پاسخی برای استخراج در این پاسخ یافت نشد.</string>
+    <string name="ask_followup_hint">سؤال تکمیلی خود را بپرسید…</string>
+    <string name="send">ارسال</string>
+    <string name="chip_simpler">ساده‌تر بگو</string>
+    <string name="chip_example">یه مثال دیگه بزن</string>
+    <string name="chip_diagram">نمودارش رو بکش</string>
+    <string name="chip_quiz">ازم آزمون بگیر</string>
+    <string name="privacy_notice_title">ارسال متن به هوش مصنوعی خارجی؟</string>
+    <string name="privacy_notice_body">متن انتخاب‌شده (و در صورت تنظیم، پاراگراف اطراف) به ارائه‌دهنده هوش مصنوعی منتخب شما ارسال می‌شود. کلیدهای API با Android Keystore رمزنگاری می‌شوند، اما ذخیره‌سازی سمت کلاینت در دستگاه‌های روت‌شده ایمنی مطلق ندارد.</string>
+    <string name="privacy_notice_accept">متوجه شدم و ادامه می‌دهم</string>
+
+    <!-- Providers -->
+    <string name="providers_title">ارائه‌دهندگان AI و پراکسی</string>
+    <string name="add_provider">افزودن ارائه‌دهنده سفارشی</string>
+    <string name="provider_name">نام نمایشی</string>
+    <string name="base_url">آدرس پایه (Base URL)</string>
+    <string name="api_keys_hint">کلیدهای API (هر کلید در یک خط برای چرخش خودکار)</string>
+    <string name="model_id">شناسه مدل</string>
+    <string name="fetch_models">دریافت مدل‌ها</string>
+    <string name="test_connection">آزمایش اتصال</string>
+    <string name="set_default">پیش‌فرض</string>
+    <string name="enable_fallback">استفاده به‌عنوان جایگزین</string>
+    <string name="proxy_settings">تنظیمات پراکسی شبکه (HTTP / SOCKS5)</string>
+    <string name="proxy_host">میزبان (مثلاً 127.0.0.1)</string>
+    <string name="proxy_port">پورت</string>
+    <string name="proxy_user">نام کاربری (اختیاری)</string>
+    <string name="proxy_pass">رمز عبور (اختیاری)</string>
+    <string name="monthly_tokens">مصرف ماهانه: %1$d ورودی / %2$d خروجی توکن</string>
+    <string name="gemini_guide_banner">کلید رایگان یا حرفه‌ای Gemini ندارید؟ از Google AI Studio دریافت کنید.</string>
+
+    <!-- Flashcards -->
+    <string name="flashcards_title">مرور فلش‌کارت‌ها</string>
+    <string name="due_cards_count">%1$d کارت آماده مرور</string>
+    <string name="no_due_cards">همه کارت‌ها مرور شدند! هنگام مطالعه از اکشن «ساخت فلش‌کارت» استفاده کنید.</string>
+    <string name="tap_to_flip">برای مشاهده پاسخ کارت را لمس کنید</string>
+    <string name="rate_again">دوباره</string>
+    <string name="rate_hard">سخت</string>
+    <string name="rate_good">خوب</string>
+    <string name="rate_easy">آسان</string>
+    <string name="export_anki_tsv">خروجی Anki (.tsv)</string>
+
+    <!-- Settings -->
+    <string name="settings_title">تنظیمات</string>
+    <string name="search_settings">جست‌وجو در تنظیمات…</string>
+    <string name="sec_appearance">ظاهر و تایپوگرافی</string>
+    <string name="theme_mode">تم برنامه</string>
+    <string name="theme_system">هماهنگ با سیستم</string>
+    <string name="theme_light">روشن</string>
+    <string name="theme_dark">تاریک</string>
+    <string name="theme_amoled">مشکی خالص (AMOLED)</string>
+    <string name="theme_sepia">سپیا (کاغذی)</string>
+    <string name="dynamic_color">رنگ پویا (Material You)</string>
+    <string name="accent_palette">پالت رنگ تاکیدی</string>
+    <string name="ui_font_scale">اندازه فونت رابط کاربری</string>
+    <string name="ai_font_scale">اندازه فونت پاسخ هوش مصنوعی</string>
+    <string name="haptic_feedback">بازخورد لمسی (لرزش)</string>
+
+    <string name="sec_language">زبان و بومی‌سازی</string>
+    <string name="app_language">زبان رابط کاربری برنامه</string>
+    <string name="ai_output_language">زبان پاسخ‌های هوش مصنوعی</string>
+
+    <string name="sec_reader">رفتار مطالعه‌گر PDF</string>
+    <string name="volume_keys_paging">ورق زدن با دکمه‌های صدا</string>
+    <string name="auto_hide_toolbar">پنهان شدن خودکار نوار ابزار</string>
+    <string name="lock_orientation">قفل چرخش عمودی</string>
+
+    <string name="sec_selection_menu">منوی انتخاب و پرامپت‌ها</string>
+    <string name="manage_selection_menu">مدیریت منوی انتخاب متن و پرامپت‌ها</string>
+    <string name="manage_selection_menu_desc">فعال/غیرفعال کردن، مرتب‌سازی، سنجاق ۳ گزینه، ویرایش پرامپت و ساخت اکشن سفارشی</string>
+    <string name="add_custom_action">افزودن اکشن سفارشی جدید</string>
+    <string name="action_title">عنوان اکشن</string>
+    <string name="prompt_template">الگوی پرامپت</string>
+    <string name="pin_quick_bar">سنجاق به نوار شناور</string>
+    <string name="reset_defaults">بازگشت به پیش‌فرض</string>
+
+    <string name="sec_ai_behavior">هوش مصنوعی و حریم خصوصی</string>
+    <string name="context_scope">محدوده متن ارسالی به AI</string>
+    <string name="scope_selection">فقط متن انتخاب‌شده</string>
+    <string name="scope_paragraph">پاراگراف پیرامونی</string>
+    <string name="scope_page">کل صفحه فعلی</string>
+    <string name="enable_ai_cache">ذخیره کش پاسخ‌های تکراری</string>
+    <string name="enable_fallback_provider">استفاده خودکار از ارائه‌دهنده پشتیبان</string>
+    <string name="enable_streaming">نمایش جریانی (زنده) پاسخ‌ها</string>
+
+    <string name="sec_storage_backup">ذخیره‌سازی و پشتیبان‌گیری</string>
+    <string name="clear_ai_cache">پاک‌سازی کش AI (%1$d مورد)</string>
+    <string name="export_backup">خروجی پشتیبان تنظیمات (.json)</string>
+    <string name="import_backup">بازیابی تنظیمات از فایل</string>
+    <string name="strip_keys_backup">حذف کلیدهای API هنگام خروجی (توصیه‌شده)</string>
+    <string name="reset_all_settings">بازنشانی کامل تنظیمات</string>
+
+    <string name="sec_about">درباره و مجوزها</string>
+    <string name="about_app">درباره میناب پی‌دی‌اف هوشمند</string>
+    <string name="version_label">نسخه %1$s</string>
+</resources>

@@ -1,0 +1,26 @@
+# Gradle & Android build artifacts
+.gradle/
+build/
+app/build/
+local.properties
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# IDE & OS files
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+*.swp
+
+# Deterministically fetched during CI build (scripts/fetch_web_assets.sh)
+app/src/main/assets/pdfjs/vendor/
+app/src/main/assets/renderer/vendor/
+app/src/main/res/font/vazirmatn_*.ttf
+
+# Original user guide files kept locally in workspace
+chatgpt guide for pdf reader.md
+claude guide for pde reader.md
+Gemini Guide for PDF Reader.md

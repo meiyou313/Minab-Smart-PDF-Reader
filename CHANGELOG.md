@@ -1,0 +1,13 @@
+# Changelog
+
+## [0.1.0-beta] - 2026-12-10
+
+- Initial public beta release of Minab Smart PDF Reader for Android.
+- Added PDF library management with cover thumbnails, search, folders, favorites, and reading progress tracking.
+- Added lazy-streaming PDF reader with accurate RTL/LTR text selection, full-text search, outline navigation, bookmarks, highlights, and reading color filters.
+- Added rectangular region snipping tool for asking multimodal AI about formulas, charts, and scanned pages.
+- Added customizable floating selection toolbar and full-featured AI result sheet with streaming, difficulty controls, and continuous follow-up chat.
+- Added 18 built-in AI study actions, custom prompt template editing, and user-defined custom AI actions.
+- Added offline rich response rendering for Markdown, LaTeX math, syntax-highlighted code, Mermaid diagrams, and interactive function charts with PNG export.
+- Added multi-provider AI support (Google AI Studio Gemini, OpenAI, Anthropic Claude, OpenRouter, DeepSeek, Groq, and custom OpenAI-compatible servers) with Keystore-encrypted keys, fallback routing, and HTTP/SOCKS5 proxy support.
+- Added spaced-repetition flashcard review with Anki export, Markdown note export, JSON backup/restore, and full Persian, English, and Arabic localization.

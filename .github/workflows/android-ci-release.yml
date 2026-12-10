@@ -1,0 +1,97 @@
+name: Android CI & Beta Release
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Android SDK 35
+        run: |
+          SDKMGR="$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager | head -n 1)"
+          yes | "$SDKMGR" --licenses > /dev/null || true
+          "$SDKMGR" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Fetch and verify web & font assets
+        run: bash scripts/fetch_web_assets.sh
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Run Unit Tests & Assemble Debug APK
+        run: gradle testDebugUnitTest assembleDebug --stacktrace
+
+      - name: Prepare APK Artifact
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            VERSION_LABEL="${GITHUB_REF#refs/tags/}"
+          else
+            VERSION_LABEL="v0.1.0-beta-${GITHUB_RUN_NUMBER}"
+          fi
+          echo "VERSION_LABEL=${VERSION_LABEL}" >> "$GITHUB_ENV"
+          cp app/build/outputs/apk/debug/app-debug.apk "Minab-Smart-PDF-Reader-${VERSION_LABEL}.apk"
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Minab-Smart-PDF-Reader-apk
+          path: Minab-Smart-PDF-Reader-*.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Extract Version Release Notes
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          TAG_NAME="${GITHUB_REF#refs/tags/}"
+          VER="${TAG_NAME#v}"
+          python3 - <<'PY' > release_notes.md
+          import os, re
+          tag = os.environ["GITHUB_REF"].replace("refs/tags/", "")
+          ver = tag.lstrip("v")
+          with open("CHANGELOG.md", "r", encoding="utf-8") as f:
+              text = f.read()
+          pattern = re.compile(rf"^##\s+\[{re.escape(ver)}\][^\n]*\n(.*?)(?=^##\s+\[|\Z)", re.M | re.S)
+          m = pattern.search(text)
+          if m:
+              print(m.group(1).strip())
+          else:
+              print(f"- Beta release {tag} of Minab Smart PDF Reader.")
+          PY
+          cat release_notes.md
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Minab Smart PDF Reader ${{ github.ref_name }}
+          body_path: release_notes.md
+          files: Minab-Smart-PDF-Reader-*.apk
+          prerelease: ${{ contains(github.ref_name, '-beta') || contains(github.ref_name, '-alpha') || contains(github.ref_name, '-rc') }}
+          make_latest: true
