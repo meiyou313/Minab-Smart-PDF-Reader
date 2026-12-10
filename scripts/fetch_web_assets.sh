@@ -25,7 +25,7 @@ npm install --no-audit --no-fund \
   mermaid@11.4.1 \
   chart.js@4.4.8 \
   @highlightjs/cdn-assets@11.11.1 \
-  vazirmatn@33.003
+  vazirmatn@33.0.3
 
 NM="$TMP_DIR/node_modules"
 
