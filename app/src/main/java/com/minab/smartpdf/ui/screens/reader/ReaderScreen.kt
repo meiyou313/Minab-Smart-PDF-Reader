@@ -184,7 +184,7 @@ fun ReaderScreen(
                     }
 
                     // Top App Bar (Immersive animated visibility)
-                    AnimatedVisibility(
+                    androidx.compose.animation.AnimatedVisibility(
                         visible = state.showBars && !state.isSnipMode,
                         enter = fadeIn(),
                         exit = fadeOut(),
@@ -274,7 +274,7 @@ fun ReaderScreen(
 
                     // Floating Pill Selection Toolbar (Copy, Highlight, 3 pinned AI actions, More)
                     val sel = state.selection
-                    AnimatedVisibility(
+                    androidx.compose.animation.AnimatedVisibility(
                         visible = sel != null && !state.isSnipMode,
                         enter = fadeIn(),
                         exit = fadeOut(),
@@ -334,7 +334,7 @@ fun ReaderScreen(
                     }
 
                     // Bottom Scrubber Bar
-                    AnimatedVisibility(
+                    androidx.compose.animation.AnimatedVisibility(
                         visible = state.showBars && !state.isSnipMode,
                         enter = fadeIn(),
                         exit = fadeOut(),

@@ -249,7 +249,7 @@ fun PdfJsViewerComposable(
                 settings.useWideViewPort = true
                 settings.loadWithOverviewMode = true
                 settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
-                setLayerType(LAYER_TYPE_HARDWARE, null)
+                setLayerType(android.view.View.LAYER_TYPE_HARDWARE, null)
 
                 addJavascriptInterface(controller.Bridge(), "MinabPdfBridge")
                 webChromeClient = WebChromeClient()
