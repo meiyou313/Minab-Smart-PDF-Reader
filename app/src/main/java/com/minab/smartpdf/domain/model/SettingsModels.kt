@@ -64,7 +64,8 @@ data class AppSettings(
     val proxyConfig: ProxyConfig = ProxyConfig(),
     val monthlyInputTokens: Long = 0L,
     val monthlyOutputTokens: Long = 0L,
-    val tokenMonthKey: String = ""
+    val tokenMonthKey: String = "",
+    val autoCheckUpdates: Boolean = true
 )
 
 data class Flashcard(

@@ -14,6 +14,7 @@ import com.minab.smartpdf.data.local.PdfDocumentEntity
 import com.minab.smartpdf.data.local.SettingsDataStore
 import com.minab.smartpdf.domain.model.AppSettings
 import com.minab.smartpdf.domain.model.PdfDocument
+import com.minab.smartpdf.domain.model.ThemeMode
 import com.minab.smartpdf.pdf.PdfThumbnailGenerator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -46,7 +47,7 @@ class LibraryViewModel @Inject constructor(
     private val thumbnailGenerator: PdfThumbnailGenerator,
     private val backupManager: BackupManager,
     private val aiOrchestrator: AiOrchestrator,
-    settingsDataStore: SettingsDataStore
+    private val settingsDataStore: SettingsDataStore
 ) : ViewModel() {
 
     private val filterFlow = MutableStateFlow(LibraryFilter.ALL)
@@ -104,6 +105,13 @@ class LibraryViewModel @Inject constructor(
     fun setSelectedFolder(folder: String?) { folderFlow.value = folder }
     fun setSearchQuery(q: String) { queryFlow.value = q }
     fun toggleGridView() { gridFlow.value = !gridFlow.value }
+
+    fun toggleDarkLightMode(currentlyDark: Boolean) {
+        viewModelScope.launch {
+            val next = if (currentlyDark) ThemeMode.LIGHT else ThemeMode.DARK
+            settingsDataStore.update { it.copy(themeMode = next) }
+        }
+    }
 
     fun importAndOpenPdf(uri: Uri, onReadyToOpen: (String) -> Unit) {
         runCatching {

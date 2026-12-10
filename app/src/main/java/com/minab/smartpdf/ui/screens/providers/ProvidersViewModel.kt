@@ -3,6 +3,7 @@ package com.minab.smartpdf.ui.screens.providers
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.minab.smartpdf.ai.AiOrchestrator
+import com.minab.smartpdf.core.AppBugLogger
 import com.minab.smartpdf.core.KeystoreCrypto
 import com.minab.smartpdf.data.local.AiProviderDao
 import com.minab.smartpdf.data.local.AiProviderEntity
@@ -69,18 +70,61 @@ class ProvidersViewModel @Inject constructor(
     fun decryptKeysText(provider: AiProviderConfig): String =
         provider.encryptedKeys.map { crypto.decrypt(it) }.filter { it.isNotBlank() }.joinToString("\n")
 
-    fun saveProvider(
-        provider: AiProviderConfig,
-        rawKeysMultiLine: String
-    ) {
+    fun saveProvider(provider: AiProviderConfig, rawKeysMultiLine: String) {
         val encryptedList = rawKeysMultiLine
             .lines()
             .map { it.trim() }
             .filter { it.isNotEmpty() }
             .map { crypto.encrypt(it) }
 
+        val keysChanged = encryptedList.size != provider.encryptedKeys.size ||
+            decryptKeysText(provider).trim() != rawKeysMultiLine.trim()
+        val updated = provider.copy(
+            encryptedKeys = encryptedList,
+            isVerified = if (keysChanged) false else provider.isVerified
+        )
         viewModelScope.launch {
-            providerDao.upsert(provider.copy(encryptedKeys = encryptedList).toEntity(json))
+            providerDao.upsert(updated.toEntity(json))
+        }
+    }
+
+    fun verifyAndSaveProvider(provider: AiProviderConfig, rawKeysMultiLine: String) {
+        val encryptedList = rawKeysMultiLine
+            .lines()
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .map { crypto.encrypt(it) }
+
+        val savedConfig = provider.copy(encryptedKeys = encryptedList, isEnabled = true)
+        viewModelScope.launch {
+            providerDao.upsert(savedConfig.toEntity(json))
+            testingIdsFlow.update { it + provider.id }
+            val proxy = uiState.value.settings.proxyConfig
+            val res = aiOrchestrator.testConnection(savedConfig, proxy)
+            testResultsFlow.update { it + (provider.id to res) }
+
+            if (res.success) {
+                val modelsResult = aiOrchestrator.fetchModels(savedConfig, proxy)
+                val models = modelsResult.getOrDefault(savedConfig.availableModels)
+                val chosen = if (models.any { it.id == savedConfig.selectedModel }) {
+                    savedConfig.selectedModel
+                } else {
+                    models.firstOrNull()?.id ?: savedConfig.selectedModel
+                }
+                providerDao.upsert(
+                    savedConfig.copy(
+                        availableModels = models,
+                        selectedModel = chosen,
+                        isVerified = true,
+                        lastLatencyMs = res.latencyMs
+                    ).toEntity(json)
+                )
+                AppBugLogger.i("AI", "Verified ${savedConfig.displayName}", "${res.latencyMs}ms, ${models.size} models")
+            } else {
+                providerDao.upsert(savedConfig.copy(isVerified = false).toEntity(json))
+                AppBugLogger.w("AI", "Verify failed for ${savedConfig.displayName}", res.message)
+            }
+            testingIdsFlow.update { it - provider.id }
         }
     }
 
@@ -129,25 +173,23 @@ class ProvidersViewModel @Inject constructor(
                 } else {
                     models.firstOrNull()?.id ?: provider.selectedModel
                 }
-                providerDao.upsert(provider.copy(availableModels = models, selectedModel = chosen).toEntity(json))
+                providerDao.upsert(
+                    provider.copy(
+                        availableModels = models,
+                        selectedModel = chosen,
+                        isVerified = true
+                    ).toEntity(json)
+                )
                 testResultsFlow.update {
                     it + (provider.id to ConnectionTestResult(true, 0L, "Fetched ${models.size} models", models.size))
                 }
             }.onFailure { err ->
+                AppBugLogger.w("AI", "Model fetch failed for ${provider.displayName}", err.message ?: "")
                 testResultsFlow.update {
                     it + (provider.id to ConnectionTestResult(false, 0L, err.message ?: "Fetch failed"))
                 }
             }
             fetchingIdsFlow.update { it - provider.id }
-        }
-    }
-
-    fun testConnection(provider: AiProviderConfig) {
-        viewModelScope.launch {
-            testingIdsFlow.update { it + provider.id }
-            val res = aiOrchestrator.testConnection(provider, uiState.value.settings.proxyConfig)
-            testResultsFlow.update { it + (provider.id to res) }
-            testingIdsFlow.update { it - provider.id }
         }
     }
 

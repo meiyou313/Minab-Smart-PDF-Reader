@@ -4,6 +4,23 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
   <title>Minab PDF Viewer</title>
+  <script>
+    if (typeof Promise.withResolvers !== 'function') {
+      Promise.withResolvers = function () {
+        let resolve, reject;
+        const promise = new Promise((res, rej) => { resolve = res; reject = rej; });
+        return { promise, resolve, reject };
+      };
+    }
+    if (typeof Array.prototype.at !== 'function') {
+      Array.prototype.at = function (n) {
+        n = Math.trunc(n) || 0;
+        if (n < 0) n += this.length;
+        if (n < 0 || n >= this.length) return undefined;
+        return this[n];
+      };
+    }
+  </script>
   <link rel="stylesheet" href="https://appassets.androidplatform.net/assets/pdfjs/vendor/pdf_viewer.css" />
   <link rel="stylesheet" href="https://appassets.androidplatform.net/assets/pdfjs/viewer.css" />
 </head>

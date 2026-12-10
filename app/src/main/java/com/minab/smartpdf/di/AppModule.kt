@@ -2,12 +2,15 @@ package com.minab.smartpdf.di
 
 import android.content.Context
 import androidx.room.Room
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.minab.smartpdf.ai.AiOrchestrator
 import com.minab.smartpdf.ai.AnthropicProvider
 import com.minab.smartpdf.ai.GeminiProvider
 import com.minab.smartpdf.ai.OpenAiCompatibleProvider
 import com.minab.smartpdf.ai.ProxyOkHttpFactory
 import com.minab.smartpdf.core.KeystoreCrypto
+import com.minab.smartpdf.core.UpdateChecker
 import com.minab.smartpdf.data.BackupManager
 import com.minab.smartpdf.data.local.AiActionDao
 import com.minab.smartpdf.data.local.AiCacheDao
@@ -40,10 +43,18 @@ object AppModule {
         prettyPrint = true
     }
 
+    private val MIGRATION_1_2 = object : Migration(1, 2) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE ai_providers ADD COLUMN isVerified INTEGER NOT NULL DEFAULT 0")
+            db.execSQL("ALTER TABLE ai_providers ADD COLUMN lastLatencyMs INTEGER NOT NULL DEFAULT 0")
+        }
+    }
+
     @Provides
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): MinabDatabase =
         Room.databaseBuilder(context, MinabDatabase::class.java, "minab_smart_pdf.db")
+            .addMigrations(MIGRATION_1_2)
             .fallbackToDestructiveMigration()
             .build()
 
@@ -108,4 +119,9 @@ object AppModule {
     @Singleton
     fun providePdfThumbnailGenerator(@ApplicationContext context: Context): PdfThumbnailGenerator =
         PdfThumbnailGenerator(context)
+
+    @Provides
+    @Singleton
+    fun provideUpdateChecker(factory: ProxyOkHttpFactory): UpdateChecker =
+        UpdateChecker(factory)
 }

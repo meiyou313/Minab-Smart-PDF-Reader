@@ -182,4 +182,29 @@
     <string name="sec_about">حول التطبيق</string>
     <string name="about_app">حول ميناب قارئ PDF الذكي</string>
     <string name="version_label">الإصدار %1$s</string>
+
+    <!-- v0.1.2-beta additions -->
+    <string name="view_list">قائمة</string>
+    <string name="view_grid">شبكة</string>
+    <string name="verify_and_save_key">التحقق وحفظ المفتاح</string>
+    <string name="verified_badge">تم التحقق</string>
+    <string name="key_saved_unverified">محفوظ (غير متحقق)</string>
+    <string name="key_not_configured">لا يوجد مفتاح API</string>
+    <string name="choose_model">اختر النموذج</string>
+    <string name="custom_model_id">معرف النموذج (قابل للتعديل)</string>
+    <string name="advanced_options">إعدادات متقدمة</string>
+    <string name="bug_logs_title">سجل الأخطاء</string>
+    <string name="log_errors">أخطاء</string>
+    <string name="log_warnings">تحذيرات</string>
+    <string name="log_info">معلومات</string>
+    <string name="export_logs_txt">تصدير .txt</string>
+    <string name="logs_exported">تم حفظ ملف السجل</string>
+    <string name="clear_logs">مسح السجلات</string>
+    <string name="clear_logs_confirm">هل تريد مسح جميع السجلات؟</string>
+    <string name="no_logs_recorded">لا توجد سجلات مسجلة بعد.</string>
+    <string name="check_updates">التحقق من التحديثات</string>
+    <string name="auto_check_updates">التحقق التلقائي عند التشغيل</string>
+    <string name="update_available_title">يتوفر تحديث جديد</string>
+    <string name="up_to_date_title">التطبيق محدث</string>
+    <string name="download_update">تنزيل APK</string>
 </resources>

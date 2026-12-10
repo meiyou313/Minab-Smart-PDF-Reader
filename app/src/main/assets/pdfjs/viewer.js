@@ -1,7 +1,33 @@
 import * as pdfjsLib from 'https://appassets.androidplatform.net/assets/pdfjs/vendor/pdf.min.mjs';
 
-pdfjsLib.GlobalWorkerOptions.workerSrc =
+const WORKER_ASSET_URL =
   'https://appassets.androidplatform.net/assets/pdfjs/vendor/pdf.worker.min.mjs';
+const WORKER_POLYFILL = `if(typeof Promise.withResolvers!=='function'){Promise.withResolvers=function(){let resolve,reject;const promise=new Promise((res,rej)=>{resolve=res;reject=rej;});return{promise,resolve,reject};};}\nif(typeof Array.prototype.at!=='function'){Array.prototype.at=function(n){n=Math.trunc(n)||0;if(n<0)n+=this.length;if(n<0||n>=this.length)return undefined;return this[n];};}\n`;
+
+let workerBlobUrl = null;
+let workerInitPromise = null;
+
+async function ensureWorkerReady() {
+  if (workerBlobUrl) return workerBlobUrl;
+  if (!workerInitPromise) {
+    workerInitPromise = (async () => {
+      try {
+        const resp = await window.fetch(WORKER_ASSET_URL);
+        if (!resp.ok) throw new Error(`Worker fetch HTTP ${resp.status}`);
+        const code = await resp.text();
+        const blob = new Blob([WORKER_POLYFILL, code], { type: 'application/javascript' });
+        workerBlobUrl = URL.createObjectURL(blob);
+        pdfjsLib.GlobalWorkerOptions.workerSrc = workerBlobUrl;
+        bridgeLog('INFO', 'workerReady via Blob URL');
+      } catch (err) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = WORKER_ASSET_URL;
+        bridgeLog('WARN', `Worker Blob fallback: ${err?.message || err}`);
+      }
+      return pdfjsLib.GlobalWorkerOptions.workerSrc;
+    })();
+  }
+  return workerInitPromise;
+}
 
 const container = document.getElementById('viewer-container');
 const pagesWrapper = document.getElementById('pages-wrapper');
@@ -32,15 +58,23 @@ function notifyBridge(fn, ...args) {
   }
 }
 
+function bridgeLog(level, message) {
+  notifyBridge('onLog', String(level), String(message));
+}
+
 window.addEventListener('error', (event) => {
+  const msg = event?.message || 'PDF viewer script error';
+  bridgeLog('ERROR', `window.error: ${msg}`);
   if (!pdfDoc) {
-    notifyBridge('onLoadError', event?.message || 'PDF viewer script error');
+    notifyBridge('onLoadError', msg);
   }
 });
 
 window.addEventListener('unhandledrejection', (event) => {
+  const msg = event?.reason?.message || String(event?.reason || 'PDF load rejected');
+  bridgeLog('ERROR', `unhandledrejection: ${msg}`);
   if (!pdfDoc) {
-    notifyBridge('onLoadError', event?.reason?.message || String(event?.reason || 'PDF load rejected'));
+    notifyBridge('onLoadError', msg);
   }
 });
 
@@ -53,6 +87,77 @@ function getCssScaleForViewport(viewportWidth, viewportHeight) {
     return Math.min(availW / viewportWidth, availH / viewportHeight);
   }
   return availW / viewportWidth;
+}
+
+/**
+ * Fetches PDF range chunks on the main thread so WebViewClient.shouldInterceptRequest
+ * intercepts 100% reliably even on Android devices where Web Workers bypass shouldInterceptRequest.
+ */
+class MainThreadRangeTransport extends pdfjsLib.PDFDataRangeTransport {
+  constructor(length, initialData, pdfUrl) {
+    super(length, initialData);
+    this.pdfUrl = pdfUrl;
+  }
+
+  async requestDataRange(begin, end) {
+    try {
+      const resp = await window.fetch(this.pdfUrl, {
+        headers: { Range: `bytes=${begin}-${end - 1}` }
+      });
+      if (!resp.ok && resp.status !== 206) {
+        throw new Error(`Range HTTP ${resp.status}`);
+      }
+      const buf = await resp.arrayBuffer();
+      this.onDataRange(begin, new Uint8Array(buf));
+    } catch (err) {
+      bridgeLog('ERROR', `Range fetch ${begin}-${end} failed: ${err?.message || err}`);
+    }
+  }
+}
+
+async function createMainThreadPdfSource(url) {
+  const common = {
+    cMapUrl: 'https://appassets.androidplatform.net/assets/pdfjs/vendor/cmaps/',
+    cMapPacked: true,
+    standardFontDataUrl: 'https://appassets.androidplatform.net/assets/pdfjs/vendor/standard_fonts/',
+    useSystemFonts: true
+  };
+
+  let contentLength = 0;
+  let supportsRange = false;
+  try {
+    const headResp = await window.fetch(url, { method: 'HEAD' });
+    if (headResp.ok) {
+      contentLength = Number(headResp.headers.get('Content-Length') || '0');
+      const acceptRanges = headResp.headers.get('Accept-Ranges') || '';
+      supportsRange = acceptRanges.toLowerCase().includes('bytes') && contentLength > 0;
+    }
+  } catch (e) {
+    bridgeLog('WARN', `HEAD check skipped: ${e?.message || e}`);
+  }
+
+  const STREAM_THRESHOLD = 20 * 1024 * 1024; // 20 MB
+  if (supportsRange && contentLength > STREAM_THRESHOLD) {
+    bridgeLog('INFO', `Streaming large PDF (${contentLength} bytes) via MainThreadRangeTransport`);
+    const initialEnd = Math.min(contentLength - 1, 262143);
+    const firstResp = await window.fetch(url, {
+      headers: { Range: `bytes=0-${initialEnd}` }
+    });
+    if (firstResp.status === 206) {
+      const firstBuf = new Uint8Array(await firstResp.arrayBuffer());
+      const transport = new MainThreadRangeTransport(contentLength, firstBuf, url);
+      return { ...common, length: contentLength, range: transport };
+    }
+  }
+
+  bridgeLog('INFO', `Fetching PDF bytes on main thread (${contentLength || 'unknown'} bytes)`);
+  const resp = await window.fetch(url);
+  if (!resp.ok) {
+    throw new Error(`PDF fetch failed: HTTP ${resp.status}`);
+  }
+  const buffer = await resp.arrayBuffer();
+  bridgeLog('INFO', `Fetched ${buffer.byteLength} PDF bytes`);
+  return { ...common, data: new Uint8Array(buffer) };
 }
 
 async function renderPage(pageNum) {
@@ -109,9 +214,10 @@ async function renderPage(pageNum) {
     await textLayer.render();
 
     renderedPages.set(pageNum, 'done');
+    if (pageNum === 1) bridgeLog('INFO', 'pageRendered(1)');
   } catch (err) {
     renderedPages.delete(pageNum);
-    console.error('Page render error', pageNum, err);
+    bridgeLog('ERROR', `Page ${pageNum} render error: ${err?.message || err}`);
   }
 }
 
@@ -327,16 +433,14 @@ window.MinabPdf = {
       scrollMode = mode;
       this.setColorFilter(filter);
 
-      const loadingTask = pdfjsLib.getDocument({
-        url,
-        cMapUrl: 'https://appassets.androidplatform.net/assets/pdfjs/vendor/cmaps/',
-        cMapPacked: true,
-        standardFontDataUrl: 'https://appassets.androidplatform.net/assets/pdfjs/vendor/standard_fonts/',
-        disableAutoFetch: true,
-        disableStream: false
-      });
+      bridgeLog('INFO', `pdfFetchStart: ${url}`);
+      await ensureWorkerReady();
+      const source = await createMainThreadPdfSource(url);
 
+      const loadingTask = pdfjsLib.getDocument(source);
       pdfDoc = await loadingTask.promise;
+      bridgeLog('INFO', `pdfParsed(${pdfDoc.numPages} pages)`);
+
       const meta = await pdfDoc.getMetadata().catch(() => ({}));
       const title = meta?.info?.Title || '';
 
@@ -366,7 +470,9 @@ window.MinabPdf = {
       notifyBridge('onDocumentLoaded', pdfDoc.numPages, title);
       extractOutline();
     } catch (err) {
-      notifyBridge('onLoadError', err?.message || 'Failed to load PDF');
+      const msg = err?.message || String(err) || 'Failed to load PDF';
+      bridgeLog('ERROR', `load failed: ${msg}`);
+      notifyBridge('onLoadError', msg);
     }
   },
 
@@ -497,4 +603,5 @@ window.MinabPdf = {
   }
 };
 
+bridgeLog('INFO', 'viewerReady');
 notifyBridge('onViewerReady');

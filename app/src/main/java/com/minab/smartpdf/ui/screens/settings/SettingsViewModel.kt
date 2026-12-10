@@ -2,8 +2,11 @@ package com.minab.smartpdf.ui.screens.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.minab.smartpdf.BuildConfig
 import com.minab.smartpdf.ai.AiOrchestrator
 import com.minab.smartpdf.core.AppLocaleManager
+import com.minab.smartpdf.core.UpdateCheckResult
+import com.minab.smartpdf.core.UpdateChecker
 import com.minab.smartpdf.data.BackupManager
 import com.minab.smartpdf.data.local.AiActionDao
 import com.minab.smartpdf.data.local.AiActionEntity
@@ -17,6 +20,7 @@ import com.minab.smartpdf.domain.model.AiActionCategory
 import com.minab.smartpdf.domain.model.AppLanguage
 import com.minab.smartpdf.domain.model.AppSettings
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -29,7 +33,9 @@ import javax.inject.Inject
 data class SettingsUiState(
     val settings: AppSettings = AppSettings(),
     val actions: List<AiAction> = emptyList(),
-    val cacheCount: Int = 0
+    val cacheCount: Int = 0,
+    val isCheckingUpdate: Boolean = false,
+    val updateResult: UpdateCheckResult? = null
 )
 
 @HiltViewModel
@@ -40,8 +46,12 @@ class SettingsViewModel @Inject constructor(
     private val cacheDao: AiCacheDao,
     private val aiOrchestrator: AiOrchestrator,
     private val backupManager: BackupManager,
+    private val updateChecker: UpdateChecker,
     private val json: Json
 ) : ViewModel() {
+
+    private val isCheckingUpdateFlow = MutableStateFlow(false)
+    private val updateResultFlow = MutableStateFlow<UpdateCheckResult?>(null)
 
     init {
         viewModelScope.launch { aiOrchestrator.ensureSeeded() }
@@ -50,14 +60,31 @@ class SettingsViewModel @Inject constructor(
     val uiState: StateFlow<SettingsUiState> = combine(
         settingsDataStore.settingsFlow,
         actionDao.observeAll(),
-        cacheDao.observeCount()
-    ) { settings: AppSettings, actions: List<AiActionEntity>, cacheCount: Int ->
+        cacheDao.observeCount(),
+        isCheckingUpdateFlow,
+        updateResultFlow
+    ) { settings: AppSettings, actions: List<AiActionEntity>, cacheCount: Int, checking: Boolean, updResult: UpdateCheckResult? ->
         SettingsUiState(
             settings = settings,
             actions = actions.map { it.toDomain() },
-            cacheCount = cacheCount
+            cacheCount = cacheCount,
+            isCheckingUpdate = checking,
+            updateResult = updResult
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SettingsUiState())
+
+    fun checkForUpdates() {
+        viewModelScope.launch {
+            isCheckingUpdateFlow.value = true
+            val proxy = settingsDataStore.getSnapshot().proxyConfig
+            updateResultFlow.value = updateChecker.checkForUpdate(BuildConfig.VERSION_NAME, proxy)
+            isCheckingUpdateFlow.value = false
+        }
+    }
+
+    fun dismissUpdateResult() {
+        updateResultFlow.value = null
+    }
 
     fun updateSettings(transform: (AppSettings) -> AppSettings) {
         viewModelScope.launch { settingsDataStore.update(transform) }

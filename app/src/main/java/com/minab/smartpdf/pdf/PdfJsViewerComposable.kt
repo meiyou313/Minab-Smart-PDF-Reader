@@ -17,6 +17,7 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import com.minab.smartpdf.core.AppBugLogger
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Modifier
@@ -140,6 +141,15 @@ class PdfJsController(
 
     @Suppress("unused")
     inner class Bridge {
+        @JavascriptInterface
+        fun onLog(level: String, message: String) {
+            when (level.uppercase()) {
+                "ERROR" -> AppBugLogger.e("PDFJS", message)
+                "WARN" -> AppBugLogger.w("PDFJS", message)
+                else -> AppBugLogger.i("PDFJS", message)
+            }
+        }
+
         @JavascriptInterface
         fun onViewerReady() {
             webView?.post { onHtmlReady() }
@@ -313,6 +323,11 @@ fun PdfJsViewerComposable(
                 }
                 controller.activeDocumentUri = documentUri
                 controller.webView = this
+                AppBugLogger.i(
+                    "WEBVIEW",
+                    "Opening PDF viewer",
+                    "uri=${documentUri.scheme}://${documentUri.authority} | webView=${AppBugLogger.resolveWebViewVersion(context)}"
+                )
                 loadUrl("https://appassets.androidplatform.net/assets/pdfjs/viewer.html")
             }
         }

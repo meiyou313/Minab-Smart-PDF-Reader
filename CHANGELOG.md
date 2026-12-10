@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.2-beta] - 2026-12-10
+
+- Fixed PDF rendering hang across Android WebViews using main-thread loading, worker Blob setup, and compatibility polyfills.
+- Switched releases to a persistent signing keystore so future versions install directly over existing installations.
+- Redesigned AI Providers screen with collapsible cards, live green key verification status, and an editable searchable model picker.
+- Added diagnostic app & crash logger with filtering, key redaction, and `.txt` export.
+- Added automatic and manual GitHub Releases update checker plus a quick Light/Dark toggle in the Library bar.
+
 ## [0.1.1-beta] - 2026-12-10
 
 - Fixed blank PDF screen and reader freeze when opening documents from storage.

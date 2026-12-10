@@ -2,21 +2,29 @@ package com.minab.smartpdf
 
 import android.content.Intent
 import android.content.pm.ActivityInfo
+import android.net.Uri
 import android.os.Bundle
 import android.view.KeyEvent
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.rememberNavController
 import com.minab.smartpdf.core.AppLocaleManager
+import com.minab.smartpdf.core.ReleaseInfo
+import com.minab.smartpdf.core.UpdateCheckResult
+import com.minab.smartpdf.core.UpdateChecker
 import com.minab.smartpdf.data.local.SettingsDataStore
-import com.minab.smartpdf.domain.model.AppSettings
 import com.minab.smartpdf.ui.MinabNavGraph
 import com.minab.smartpdf.ui.Routes
 import com.minab.smartpdf.ui.theme.MinabTheme
@@ -33,9 +41,13 @@ class MainActivity : AppCompatActivity() {
     @Inject
     lateinit var settingsDataStore: SettingsDataStore
 
+    @Inject
+    lateinit var updateChecker: UpdateChecker
+
     private val volumeKeyEvents = MutableSharedFlow<Int>(extraBufferCapacity = 8)
     private var incomingPdfUri by mutableStateOf<String?>(null)
     private var volumePagingEnabled = false
+    private var startupUpdateRelease by mutableStateOf<ReleaseInfo?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,6 +56,15 @@ class MainActivity : AppCompatActivity() {
         val initialSettings = runBlocking { settingsDataStore.settingsFlow.first() }
         AppLocaleManager.applyLanguage(initialSettings.appLanguage)
         incomingPdfUri = extractPdfUri(intent)
+
+        if (initialSettings.autoCheckUpdates) {
+            lifecycleScope.launch {
+                val res = updateChecker.checkForUpdate(BuildConfig.VERSION_NAME, initialSettings.proxyConfig)
+                if (res is UpdateCheckResult.UpdateAvailable) {
+                    startupUpdateRelease = res.release
+                }
+            }
+        }
 
         setContent {
             val settings by settingsDataStore.settingsFlow.collectAsStateWithLifecycle(initialValue = initialSettings)
@@ -77,6 +98,28 @@ class MainActivity : AppCompatActivity() {
                     },
                     volumeKeyEvents = volumeKeyEvents
                 )
+
+                startupUpdateRelease?.let { release ->
+                    AlertDialog(
+                        onDismissRequest = { startupUpdateRelease = null },
+                        title = { Text("${stringResource(R.string.update_available_title)} (${release.tagName})") },
+                        text = { Text(release.notes.ifBlank { release.title }) },
+                        confirmButton = {
+                            Button(onClick = {
+                                val target = release.apkDownloadUrl ?: release.releasePageUrl
+                                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(target)))
+                                startupUpdateRelease = null
+                            }) {
+                                Text(stringResource(R.string.download_update))
+                            }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { startupUpdateRelease = null }) {
+                                Text(stringResource(R.string.close))
+                            }
+                        }
+                    )
+                }
             }
         }
     }

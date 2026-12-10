@@ -1,5 +1,7 @@
 package com.minab.smartpdf.ai
 
+import com.minab.smartpdf.ai.AiProvider
+import com.minab.smartpdf.core.AppBugLogger
 import com.minab.smartpdf.core.KeystoreCrypto
 import com.minab.smartpdf.data.DefaultAiActions
 import com.minab.smartpdf.data.local.AiActionDao
@@ -139,6 +141,7 @@ class AiOrchestrator(
                         emit(event)
                     }
                     is AiStreamEvent.Error -> {
+                        AppBugLogger.e("AI", "${primary.displayName} error (${event.type})", event.message)
                         lastError = event
                     }
                 }

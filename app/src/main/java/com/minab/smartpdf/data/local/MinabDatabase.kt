@@ -14,7 +14,7 @@ import androidx.room.RoomDatabase
         AiProviderEntity::class,
         AiActionEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = true
 )
 abstract class MinabDatabase : RoomDatabase() {

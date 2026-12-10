@@ -146,7 +146,9 @@ data class AiProviderEntity(
     val priorityOrder: Int,
     val temperature: Float,
     val maxOutputTokens: Int,
-    val thinkingBudget: Int
+    val thinkingBudget: Int,
+    val isVerified: Boolean = false,
+    val lastLatencyMs: Long = 0L
 ) {
     fun toDomain(json: Json): AiProviderConfig = AiProviderConfig(
         id = id,
@@ -165,7 +167,9 @@ data class AiProviderEntity(
         priorityOrder = priorityOrder,
         temperature = temperature,
         maxOutputTokens = maxOutputTokens,
-        thinkingBudget = thinkingBudget
+        thinkingBudget = thinkingBudget,
+        isVerified = isVerified,
+        lastLatencyMs = lastLatencyMs
     )
 }
 
@@ -186,7 +190,9 @@ fun AiProviderConfig.toEntity(json: Json) = AiProviderEntity(
     priorityOrder = priorityOrder,
     temperature = temperature,
     maxOutputTokens = maxOutputTokens,
-    thinkingBudget = thinkingBudget
+    thinkingBudget = thinkingBudget,
+    isVerified = isVerified,
+    lastLatencyMs = lastLatencyMs
 )
 
 @Entity(tableName = "ai_actions")

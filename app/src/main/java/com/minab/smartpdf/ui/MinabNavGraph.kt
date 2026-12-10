@@ -1,6 +1,5 @@
 package com.minab.smartpdf.ui
 
-import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.navigation.NavHostController
@@ -11,6 +10,7 @@ import androidx.navigation.navArgument
 import com.minab.smartpdf.core.UriRouteCodec
 import com.minab.smartpdf.ui.screens.flashcards.FlashcardsScreen
 import com.minab.smartpdf.ui.screens.library.LibraryScreen
+import com.minab.smartpdf.ui.screens.logs.BugLogScreen
 import com.minab.smartpdf.ui.screens.onboarding.OnboardingScreen
 import com.minab.smartpdf.ui.screens.providers.ProvidersScreen
 import com.minab.smartpdf.ui.screens.reader.ReaderScreen
@@ -28,6 +28,7 @@ object Routes {
     const val SETTINGS = "settings"
     const val SELECTION_MENU = "selection_menu"
     const val ABOUT = "about"
+    const val LOGS = "logs"
 
     fun reader(uriString: String): String = "reader/${UriRouteCodec.encode(uriString)}"
 }
@@ -84,6 +85,7 @@ fun MinabNavGraph(
         ) {
             ReaderScreen(
                 onBack = { navController.popBackStack() },
+                onOpenLogs = { navController.navigate(Routes.LOGS) },
                 volumeKeyEvents = volumeKeyEvents
             )
         }
@@ -101,6 +103,7 @@ fun MinabNavGraph(
                 onBack = { navController.popBackStack() },
                 onOpenSelectionMenuManager = { navController.navigate(Routes.SELECTION_MENU) },
                 onOpenProviders = { navController.navigate(Routes.PROVIDERS) },
+                onOpenLogs = { navController.navigate(Routes.LOGS) },
                 onOpenAbout = { navController.navigate(Routes.ABOUT) }
             )
         }
@@ -110,7 +113,14 @@ fun MinabNavGraph(
         }
 
         composable(Routes.ABOUT) {
-            AboutScreen(onBack = { navController.popBackStack() })
+            AboutScreen(
+                onBack = { navController.popBackStack() },
+                onOpenLogs = { navController.navigate(Routes.LOGS) }
+            )
+        }
+
+        composable(Routes.LOGS) {
+            BugLogScreen(onBack = { navController.popBackStack() })
         }
     }
 }

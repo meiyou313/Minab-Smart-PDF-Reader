@@ -58,6 +58,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
@@ -107,6 +108,7 @@ import kotlinx.coroutines.flow.SharedFlow
 @Composable
 fun ReaderScreen(
     onBack: () -> Unit,
+    onOpenLogs: () -> Unit = {},
     volumeKeyEvents: SharedFlow<Int>? = null,
     viewModel: ReaderViewModel = hiltViewModel()
 ) {
@@ -208,8 +210,13 @@ fun ReaderScreen(
                                         style = MaterialTheme.typography.bodyMedium,
                                         textAlign = TextAlign.Center
                                     )
-                                    Button(onClick = viewModel::retryLoad) {
-                                        Text(stringResource(R.string.retry))
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        Button(onClick = viewModel::retryLoad) {
+                                            Text(stringResource(R.string.retry))
+                                        }
+                                        OutlinedButton(onClick = onOpenLogs) {
+                                            Text(stringResource(R.string.bug_logs_title))
+                                        }
                                     }
                                 }
                             }

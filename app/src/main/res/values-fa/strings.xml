@@ -189,4 +189,29 @@
     <string name="sec_about">درباره و مجوزها</string>
     <string name="about_app">درباره میناب پی‌دی‌اف هوشمند</string>
     <string name="version_label">نسخه %1$s</string>
+
+    <!-- v0.1.2-beta additions -->
+    <string name="view_list">نمای لیست</string>
+    <string name="view_grid">نمای شبکه‌ای</string>
+    <string name="verify_and_save_key">بررسی و تأیید کلید</string>
+    <string name="verified_badge">تأیید شده</string>
+    <string name="key_saved_unverified">ذخیره‌شده (تأیید نشده)</string>
+    <string name="key_not_configured">بدون کلید API</string>
+    <string name="choose_model">انتخاب مدل</string>
+    <string name="custom_model_id">شناسه مدل (قابل ویرایش)</string>
+    <string name="advanced_options">تنظیمات پیشرفته</string>
+    <string name="bug_logs_title">گزارش خطاها و لاگ</string>
+    <string name="log_errors">خطاها</string>
+    <string name="log_warnings">هشدارها</string>
+    <string name="log_info">اطلاعات</string>
+    <string name="export_logs_txt">خروجی فایل txt</string>
+    <string name="logs_exported">فایل متنی لاگ ذخیره شد</string>
+    <string name="clear_logs">پاک کردن لاگ‌ها</string>
+    <string name="clear_logs_confirm">همه لاگ‌های ذخیره‌شده پاک شوند؟</string>
+    <string name="no_logs_recorded">هنوز لاگی ثبت نشده است.</string>
+    <string name="check_updates">بررسی بروزرسانی</string>
+    <string name="auto_check_updates">بررسی خودکار بروزرسانی هنگام اجرا</string>
+    <string name="update_available_title">نسخه جدید منتشر شد</string>
+    <string name="up_to_date_title">برنامه بروز است</string>
+    <string name="download_update">دانلود نسخه جدید</string>
 </resources>

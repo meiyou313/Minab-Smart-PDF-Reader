@@ -78,7 +78,9 @@ data class AiProviderConfig(
     val priorityOrder: Int = 0,
     val temperature: Float = 0.4f,
     val maxOutputTokens: Int = 2048,
-    val thinkingBudget: Int = 0
+    val thinkingBudget: Int = 0,
+    val isVerified: Boolean = false,
+    val lastLatencyMs: Long = 0L
 )
 
 @Serializable

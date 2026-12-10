@@ -7,6 +7,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,12 +33,14 @@ import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DriveFileRenameOutline
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Search
@@ -82,6 +85,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.minab.smartpdf.R
 import com.minab.smartpdf.domain.model.PdfDocument
+import com.minab.smartpdf.domain.model.ThemeMode
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -144,16 +148,21 @@ fun LibraryScreen(
                     }
                 },
                 actions = {
+                    val isDarkNow = when (state.settings.themeMode) {
+                        ThemeMode.DARK, ThemeMode.AMOLED -> true
+                        ThemeMode.LIGHT, ThemeMode.SEPIA -> false
+                        ThemeMode.SYSTEM -> isSystemInDarkTheme()
+                    }
                     IconButton(onClick = {
                         showSearch = !showSearch
                         if (!showSearch) viewModel.setSearchQuery("")
                     }) {
                         Icon(if (showSearch) Icons.Default.Close else Icons.Default.Search, contentDescription = stringResource(R.string.search))
                     }
-                    IconButton(onClick = viewModel::toggleGridView) {
+                    IconButton(onClick = { viewModel.toggleDarkLightMode(isDarkNow) }) {
                         Icon(
-                            if (state.isGridView) Icons.AutoMirrored.Filled.ViewList else Icons.Default.GridView,
-                            contentDescription = null
+                            if (isDarkNow) Icons.Default.LightMode else Icons.Default.DarkMode,
+                            contentDescription = stringResource(R.string.theme_mode)
                         )
                     }
                     IconButton(onClick = onOpenFlashcards) {
@@ -185,6 +194,20 @@ fun LibraryScreen(
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                item {
+                    FilterChip(
+                        selected = false,
+                        onClick = viewModel::toggleGridView,
+                        leadingIcon = {
+                            Icon(
+                                if (state.isGridView) Icons.AutoMirrored.Filled.ViewList else Icons.Default.GridView,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        },
+                        label = { Text(if (state.isGridView) stringResource(R.string.view_list) else stringResource(R.string.view_grid)) }
+                    )
+                }
                 item {
                     FilterChip(
                         selected = state.filter == LibraryFilter.ALL && state.selectedFolder == null,
