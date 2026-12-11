@@ -15,7 +15,7 @@ import androidx.room.RoomDatabase
         AiActionEntity::class
     ],
     version = 2,
-    exportSchema = true
+    exportSchema = false
 )
 abstract class MinabDatabase : RoomDatabase() {
     abstract fun documentDao(): DocumentDao
