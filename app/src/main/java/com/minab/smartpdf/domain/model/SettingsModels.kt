@@ -50,6 +50,7 @@ data class AppSettings(
     val defaultScrollMode: PdfScrollMode = PdfScrollMode.VERTICAL,
     val defaultColorFilter: PdfColorFilter = PdfColorFilter.NORMAL,
     val defaultZoomMode: PdfZoomMode = PdfZoomMode.FIT_WIDTH,
+    val defaultRenderEngine: PdfRenderEngine = PdfRenderEngine.SMART_PDFJS,
     val keepScreenOn: Boolean = true,
     val lockOrientation: Boolean = false,
     val volumeKeysPaging: Boolean = false,

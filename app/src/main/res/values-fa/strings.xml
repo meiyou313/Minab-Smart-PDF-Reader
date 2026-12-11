@@ -214,4 +214,7 @@
     <string name="update_available_title">نسخه جدید منتشر شد</string>
     <string name="up_to_date_title">برنامه بروز است</string>
     <string name="download_update">دانلود نسخه جدید</string>
+    <string name="render_engine">موتور نمایش PDF</string>
+    <string name="engine_smart_pdfjs">هوشمند (انتخاب متن)</string>
+    <string name="engine_native_fast">بومی اندروید (فوق سریع)</string>
 </resources>

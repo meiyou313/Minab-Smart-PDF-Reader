@@ -8,6 +8,7 @@ import android.util.Base64
 import android.view.ActionMode
 import android.view.Menu
 import android.view.MenuItem
+import android.view.ViewGroup
 import android.webkit.ConsoleMessage
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
@@ -17,12 +18,13 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import com.minab.smartpdf.core.AppBugLogger
+import android.widget.FrameLayout
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.webkit.WebViewAssetLoader
+import com.minab.smartpdf.core.AppBugLogger
 import com.minab.smartpdf.domain.model.PdfColorFilter
 import com.minab.smartpdf.domain.model.PdfHighlight
 import com.minab.smartpdf.domain.model.PdfOutlineItem
@@ -71,6 +73,12 @@ class PdfJsController(
         pendingLoadScript?.let {
             eval(it)
             pendingLoadScript = null
+        }
+    }
+
+    internal fun notifyViewportResized() {
+        if (isPageReady) {
+            eval("window.MinabPdf?.onResize();")
         }
     }
 
@@ -234,7 +242,22 @@ fun PdfJsViewerComposable(
                 .addPathHandler("/assets/", MimeFixedAssetsPathHandler(context))
                 .build()
 
-            object : WebView(context) {
+            var loggedSize = false
+
+            val webView = object : WebView(context) {
+                override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+                    super.onSizeChanged(w, h, oldw, oldh)
+                    if (w > 0 && h > 0) {
+                        if (!loggedSize) {
+                            loggedSize = true
+                            AppBugLogger.i("WEBVIEW", "WebView size: ${w}x${h}")
+                        }
+                        if (oldw == 0 || oldh == 0) {
+                            controller.notifyViewportResized()
+                        }
+                    }
+                }
+
                 override fun startActionMode(callback: ActionMode.Callback?): ActionMode? {
                     return super.startActionMode(suppressSystemCopyMenu(callback))
                 }
@@ -261,6 +284,11 @@ fun PdfJsViewerComposable(
                     }
                 }
             }.apply {
+                layoutParams = FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT
+                )
+                setBackgroundColor(android.graphics.Color.parseColor("#ECEEF2"))
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
                 settings.allowFileAccess = false
@@ -268,10 +296,9 @@ fun PdfJsViewerComposable(
                 settings.blockNetworkLoads = false
                 settings.builtInZoomControls = false
                 settings.displayZoomControls = false
-                settings.useWideViewPort = true
-                settings.loadWithOverviewMode = true
+                settings.useWideViewPort = false
+                settings.loadWithOverviewMode = false
                 settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
-                setLayerType(android.view.View.LAYER_TYPE_HARDWARE, null)
 
                 addJavascriptInterface(controller.Bridge(), "MinabPdfBridge")
                 webChromeClient = object : WebChromeClient() {
@@ -329,6 +356,14 @@ fun PdfJsViewerComposable(
                     "uri=${documentUri.scheme}://${documentUri.authority} | webView=${AppBugLogger.resolveWebViewVersion(context)}"
                 )
                 loadUrl("https://appassets.androidplatform.net/assets/pdfjs/viewer.html")
+            }
+
+            FrameLayout(context).apply {
+                layoutParams = ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT
+                )
+                addView(webView)
             }
         }
     )

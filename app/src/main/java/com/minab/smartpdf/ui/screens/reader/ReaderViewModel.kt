@@ -34,9 +34,11 @@ import com.minab.smartpdf.domain.model.PdfBookmark
 import com.minab.smartpdf.domain.model.PdfColorFilter
 import com.minab.smartpdf.domain.model.PdfHighlight
 import com.minab.smartpdf.domain.model.PdfOutlineItem
+import com.minab.smartpdf.domain.model.PdfRenderEngine
 import com.minab.smartpdf.domain.model.PdfScrollMode
 import com.minab.smartpdf.domain.model.ResponseLength
 import com.minab.smartpdf.domain.model.TextSelectionPayload
+import com.minab.smartpdf.pdf.NativePdfController
 import com.minab.smartpdf.pdf.PdfEvent
 import com.minab.smartpdf.pdf.PdfJsController
 import com.minab.smartpdf.ui.components.localizedTitle
@@ -80,6 +82,7 @@ data class ReaderUiState(
     val showBars: Boolean = true,
     val scrollMode: PdfScrollMode = PdfScrollMode.VERTICAL,
     val colorFilter: PdfColorFilter = PdfColorFilter.NORMAL,
+    val renderEngine: PdfRenderEngine = PdfRenderEngine.SMART_PDFJS,
     val keepScreenOn: Boolean = true,
     val brightness: Float = -1f,
     val isSnipMode: Boolean = false,
@@ -116,6 +119,7 @@ class ReaderViewModel @Inject constructor(
     val encodedUri: String = savedStateHandle.get<String>("uri") ?: ""
     val decodedUri: String = UriRouteCodec.decode(encodedUri)
     val pdfController = PdfJsController(json)
+    val nativeController = NativePdfController()
 
     private val localState = MutableStateFlow(ReaderUiState(documentUri = decodedUri))
     private val aiPanelState = MutableStateFlow(AiPanelState())
@@ -175,6 +179,7 @@ class ReaderViewModel @Inject constructor(
                     currentZoom = doc?.lastZoom ?: 1.0f,
                     scrollMode = s.defaultScrollMode,
                     colorFilter = s.defaultColorFilter,
+                    renderEngine = s.defaultRenderEngine,
                     keepScreenOn = s.keepScreenOn,
                     brightness = s.readerBrightness
                 )
@@ -272,6 +277,36 @@ class ReaderViewModel @Inject constructor(
         pdfController.setColorFilter(filter)
     }
 
+    fun setRenderEngine(engine: PdfRenderEngine) {
+        localState.update { it.copy(renderEngine = engine, isLoading = true, loadError = null) }
+        viewModelScope.launch {
+            settingsDataStore.update { it.copy(defaultRenderEngine = engine) }
+        }
+    }
+
+    fun onNativeLoaded(pageCount: Int) {
+        localState.update { it.copy(pageCount = pageCount.coerceAtLeast(1), isLoading = false, loadError = null) }
+    }
+
+    fun onNativePageChanged(pageNumber: Int) {
+        localState.update { it.copy(currentPage = pageNumber) }
+        viewModelScope.launch {
+            documentDao.updateProgress(decodedUri, pageNumber, localState.value.currentZoom, System.currentTimeMillis())
+        }
+    }
+
+    fun onNativeError(message: String) {
+        localState.update { it.copy(isLoading = false, loadError = message) }
+    }
+
+    fun goToPageAnyEngine(pageNumber: Int) {
+        if (localState.value.renderEngine == PdfRenderEngine.NATIVE_FAST) {
+            nativeController.goToPage(pageNumber)
+        } else {
+            pdfController.goToPage(pageNumber)
+        }
+    }
+
     fun setBrightness(value: Float) = localState.update { it.copy(brightness = value) }
     fun setKeepScreenOn(enabled: Boolean) = localState.update { it.copy(keepScreenOn = enabled) }
 
@@ -345,7 +380,11 @@ class ReaderViewModel @Inject constructor(
         bottomRatio: Float,
         action: AiAction
     ) {
-        val base64 = pdfController.cropAndEncodeBase64(leftRatio, topRatio, rightRatio, bottomRatio)
+        val base64 = if (localState.value.renderEngine == PdfRenderEngine.NATIVE_FAST) {
+            nativeController.cropAndEncodeBase64(leftRatio, topRatio, rightRatio, bottomRatio)
+        } else {
+            pdfController.cropAndEncodeBase64(leftRatio, topRatio, rightRatio, bottomRatio)
+        }
         localState.update { it.copy(isSnipMode = false) }
         if (base64 == null) return
 

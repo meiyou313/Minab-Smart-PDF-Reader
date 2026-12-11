@@ -214,4 +214,7 @@
     <string name="update_available_title">Update Available</string>
     <string name="up_to_date_title">You are up to date</string>
     <string name="download_update">Download APK</string>
+    <string name="render_engine">PDF Render Engine</string>
+    <string name="engine_smart_pdfjs">Smart (Text Select)</string>
+    <string name="engine_native_fast">Native (Ultra Fast)</string>
 </resources>

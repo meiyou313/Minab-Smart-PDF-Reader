@@ -95,8 +95,10 @@ import com.minab.smartpdf.R
 import com.minab.smartpdf.domain.model.AiAction
 import com.minab.smartpdf.domain.model.AiActionCategory
 import com.minab.smartpdf.domain.model.PdfColorFilter
+import com.minab.smartpdf.domain.model.PdfRenderEngine
 import com.minab.smartpdf.domain.model.PdfScrollMode
 import com.minab.smartpdf.domain.model.PdfZoomMode
+import com.minab.smartpdf.pdf.NativePdfViewerComposable
 import com.minab.smartpdf.pdf.PdfJsViewerComposable
 import com.minab.smartpdf.pdf.RegionSnipOverlay
 import com.minab.smartpdf.ui.components.actionIcon
@@ -168,15 +170,29 @@ fun ReaderScreen(
                         .weight(1f)
                         .fillMaxHeight()
                 ) {
-                    PdfJsViewerComposable(
-                        documentUri = Uri.parse(state.documentUri),
-                        controller = viewModel.pdfController,
-                        initialPage = state.currentPage,
-                        initialZoom = state.currentZoom,
-                        scrollMode = state.scrollMode,
-                        colorFilter = state.colorFilter,
-                        modifier = Modifier.fillMaxSize()
-                    )
+                    if (state.renderEngine == PdfRenderEngine.NATIVE_FAST) {
+                        NativePdfViewerComposable(
+                            documentUri = Uri.parse(state.documentUri),
+                            controller = viewModel.nativeController,
+                            initialPage = state.currentPage,
+                            colorFilter = state.colorFilter,
+                            onLoaded = viewModel::onNativeLoaded,
+                            onPageChanged = viewModel::onNativePageChanged,
+                            onTapped = viewModel::toggleBars,
+                            onError = viewModel::onNativeError,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    } else {
+                        PdfJsViewerComposable(
+                            documentUri = Uri.parse(state.documentUri),
+                            controller = viewModel.pdfController,
+                            initialPage = state.currentPage,
+                            initialZoom = state.currentZoom,
+                            scrollMode = state.scrollMode,
+                            colorFilter = state.colorFilter,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
 
                     if (state.isLoading && state.loadError == null) {
                         Box(
@@ -412,7 +428,7 @@ fun ReaderScreen(
                                     value = sliderPos.coerceIn(1f, state.pageCount.coerceAtLeast(2).toFloat()),
                                     onValueChange = { sliderPos = it },
                                     onValueChangeFinished = {
-                                        viewModel.pdfController.goToPage(sliderPos.toInt())
+                                        viewModel.goToPageAnyEngine(sliderPos.toInt())
                                     },
                                     enabled = state.pageCount > 1,
                                     valueRange = 1f..state.pageCount.coerceAtLeast(2).toFloat(),
@@ -507,7 +523,7 @@ fun ReaderScreen(
             state = state,
             onGoToPage = { page ->
                 showDrawerSheet = false
-                viewModel.pdfController.goToPage(page)
+                viewModel.goToPageAnyEngine(page)
             },
             onDismiss = { showDrawerSheet = false }
         )
@@ -517,6 +533,7 @@ fun ReaderScreen(
     if (showDisplaySheet) {
         ReaderDisplaySheet(
             state = state,
+            onRenderEngine = viewModel::setRenderEngine,
             onScrollMode = viewModel::setScrollMode,
             onColorFilter = viewModel::setColorFilter,
             onZoomMode = { viewModel.pdfController.setZoomMode(it) },
@@ -546,7 +563,7 @@ fun ReaderScreen(
             confirmButton = {
                 TextButton(onClick = {
                     val target = pageText.toIntOrNull()?.coerceIn(1, state.pageCount)
-                    if (target != null) viewModel.pdfController.goToPage(target)
+                    if (target != null) viewModel.goToPageAnyEngine(target)
                     showJumpPageDialog = false
                 }) { Text(stringResource(R.string.ok)) }
             },
@@ -722,6 +739,7 @@ private fun ReaderStructureSheet(
 @Composable
 private fun ReaderDisplaySheet(
     state: ReaderUiState,
+    onRenderEngine: (PdfRenderEngine) -> Unit,
     onScrollMode: (PdfScrollMode) -> Unit,
     onColorFilter: (PdfColorFilter) -> Unit,
     onZoomMode: (PdfZoomMode) -> Unit,
@@ -738,6 +756,20 @@ private fun ReaderDisplaySheet(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(stringResource(R.string.reader_display), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+
+            Text(stringResource(R.string.render_engine), style = MaterialTheme.typography.labelLarge)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(
+                    selected = state.renderEngine == PdfRenderEngine.SMART_PDFJS,
+                    onClick = { onRenderEngine(PdfRenderEngine.SMART_PDFJS) },
+                    label = { Text(stringResource(R.string.engine_smart_pdfjs)) }
+                )
+                FilterChip(
+                    selected = state.renderEngine == PdfRenderEngine.NATIVE_FAST,
+                    onClick = { onRenderEngine(PdfRenderEngine.NATIVE_FAST) },
+                    label = { Text(stringResource(R.string.engine_native_fast)) }
+                )
+            }
 
             Text(stringResource(R.string.scroll_mode), style = MaterialTheme.typography.labelLarge)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

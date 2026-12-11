@@ -184,16 +184,16 @@ async function renderPage(pageNum) {
       pageDiv.prepend(canvas);
     }
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.0);
     canvas.width = Math.floor(viewport.width * dpr);
     canvas.height = Math.floor(viewport.height * dpr);
     canvas.style.width = `${Math.floor(viewport.width)}px`;
     canvas.style.height = `${Math.floor(viewport.height)}px`;
 
     const ctx = canvas.getContext('2d');
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const transform = dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null;
 
-    await page.render({ canvasContext: ctx, viewport }).promise;
+    await page.render({ canvasContext: ctx, viewport, transform }).promise;
 
     let textLayerDiv = pageDiv.querySelector('.textLayer');
     if (!textLayerDiv) {
@@ -214,7 +214,9 @@ async function renderPage(pageNum) {
     await textLayer.render();
 
     renderedPages.set(pageNum, 'done');
-    if (pageNum === 1) bridgeLog('INFO', 'pageRendered(1)');
+    if (pageNum === 1) {
+      bridgeLog('INFO', `pageRendered(1) vw=${Math.floor(viewport.width)} vh=${Math.floor(viewport.height)} cw=${canvas.width} ch=${canvas.height} win=${window.innerWidth}x${window.innerHeight}`);
+    }
   } catch (err) {
     renderedPages.delete(pageNum);
     bridgeLog('ERROR', `Page ${pageNum} render error: ${err?.message || err}`);
@@ -263,7 +265,7 @@ function setupObserver() {
         unloadDistantPages(currentPage);
       }
     },
-    { root: container, rootMargin: '600px 0px', threshold: [0.05, 0.4, 0.75] }
+    { root: null, rootMargin: '600px 0px', threshold: [0.05, 0.35, 0.7] }
   );
   pageContainers.forEach((div) => observer.observe(div));
 }
@@ -522,6 +524,11 @@ window.MinabPdf = {
     scrollMode = mode;
     updateScrollClasses();
     this.goToPage(currentPage);
+  },
+
+  onResize() {
+    if (!pdfDoc) return;
+    rerenderVisible();
   },
 
   setColorFilter(filter) {

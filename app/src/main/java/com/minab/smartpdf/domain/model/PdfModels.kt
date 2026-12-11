@@ -23,6 +23,12 @@ enum class PdfZoomMode {
     FIT_PAGE
 }
 
+@Serializable
+enum class PdfRenderEngine {
+    SMART_PDFJS,
+    NATIVE_FAST
+}
+
 data class PdfDocument(
     val uriString: String,
     val title: String,

@@ -207,4 +207,7 @@
     <string name="update_available_title">يتوفر تحديث جديد</string>
     <string name="up_to_date_title">التطبيق محدث</string>
     <string name="download_update">تنزيل APK</string>
+    <string name="render_engine">محرك عرض PDF</string>
+    <string name="engine_smart_pdfjs">ذكي (تحديد النص)</string>
+    <string name="engine_native_fast">أصلي (سريع جداً)</string>
 </resources>

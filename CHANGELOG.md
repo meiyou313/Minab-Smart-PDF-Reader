@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.3-beta] - 2026-12-11
+
+- Fixed blank PDF display by giving the WebView explicit full-screen layout bounds and natural scrolling.
+- Improved PDF page canvas scaling and resize handling across Android WebView versions.
+- Added an optional Native Fast PDF render engine toggle alongside the Smart text-selection reader.
+
 ## [0.1.2-beta] - 2026-12-10
 
 - Fixed PDF rendering hang across Android WebViews using main-thread loading, worker Blob setup, and compatibility polyfills.
