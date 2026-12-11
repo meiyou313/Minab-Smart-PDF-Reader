@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.ParcelFileDescriptor
 import android.util.Base64
 import android.util.LruCache
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -93,6 +94,7 @@ class NativePdfController {
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun NativePdfViewerComposable(
     documentUri: Uri,
